@@ -120,9 +120,10 @@ namespace TWDLocalCoop
                     description, descriptionText),
             };
 
-            // First co-op row: scroll to the very bottom so the section title shows too.
+            // First co-op row: keep the section title in view (other mods may add sections below).
             var scroll = Scroll(menu);
-            rows[0].OnSelected.AddListener(_ => { if (scroll != null) scroll.verticalNormalizedPosition = 0f; });
+            var titleRect = title.GetComponent<RectTransform>();
+            rows[0].OnSelected.AddListener(_ => ScrollIntoView(scroll, titleRect));
 
             // Joining the game's list gives our rows its navigation, cancel and sound handling.
             list.AddRange(rows);
@@ -165,6 +166,19 @@ namespace TWDLocalCoop
                 refreshing = false;
             });
             return row;
+        }
+
+        private static void ScrollIntoView(ScrollRect scroll, RectTransform target)
+        {
+            if (scroll == null || target == null || scroll.content == null) return;
+            var content = scroll.content;
+            var viewport = scroll.viewport != null ? scroll.viewport : (RectTransform)scroll.transform;
+            var scrollable = content.rect.height - viewport.rect.height;
+            if (scrollable <= 0f) return;
+            var corners = new Vector3[4];
+            target.GetWorldCorners(corners);
+            var fromTop = content.rect.yMax - content.InverseTransformPoint(corners[1]).y;
+            scroll.verticalNormalizedPosition = 1f - Mathf.Clamp01(fromTop / scrollable);
         }
 
         private static void SetPlainText(GameObject go, string text)
