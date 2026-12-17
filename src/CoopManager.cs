@@ -135,6 +135,8 @@ namespace TWDLocalCoop
 
             if (!_coopEnabled || _busy) return;
 
+            HandlePause(p1);
+
             bool p2Alive = P2 != null;
             bool igs = InGameSequence.IGS_PLAYING;
 
@@ -214,6 +216,7 @@ namespace TWDLocalCoop
                 _coopEnabled = false;
                 if (Downed.IsDowned(p1)) Downed.Revive(p1);
                 DespawnP2();
+                _lentJoystick = null; // ReleaseJoystick hands it to P1 for good
                 CoopInput.ReleaseJoystick(_p2Rewired);
                 _p2Rewired = null;
                 Notify("P2 left.");
@@ -325,6 +328,64 @@ namespace TWDLocalCoop
         {
             var t = p1.transform;
             return t.position - t.forward * 1.2f + t.right * 1.2f;
+        }
+
+        // ------------------------------------------------------------------
+        // Pause: P2 can pause with Start, and both players can use the pause menu
+        // ------------------------------------------------------------------
+
+        private const int PauseAction = 18; // Rewired action the game reads for pause
+
+        /// <summary>P2's controller, lent to Rewired player 0 while the pause menu is open.</summary>
+        private Joystick _lentJoystick;
+
+        private void HandlePause(PlayerController p1)
+        {
+            var ui = TryService<Odaclick.TWD.Services.UI.UIService>();
+            var menu = ui?.MenuPause;
+            if (menu == null) return;
+            bool open = menu.gameObject.activeInHierarchy;
+
+            // P2 presses Start: open the game's pause menu, like P1's Start does.
+            if (!open && _lentJoystick == null && P2 != null && _p2Rewired != null && CoopInput.P2Joystick != null
+                && !InGameSequence.IGS_PLAYING && !CharacterPicker.IsOpen && menu.AllowInput && IsGameplayReady(p1)
+                && _p2Rewired.GetButtonDown(PauseAction))
+            {
+                LendJoystick();
+                menu.gameObject.SetActive(true);
+                open = true;
+            }
+
+            // The menu only listens to Rewired player 0: lend it P2's controller while it is open.
+            if (open && _lentJoystick == null && CoopInput.P2Joystick != null) LendJoystick();
+            else if (!open && _lentJoystick != null) ReturnJoystick();
+        }
+
+        private void LendJoystick()
+        {
+            var joy = CoopInput.P2Joystick;
+            if (joy == null) return;
+            var p0 = ReInput.players.GetPlayer(0);
+            p0.controllers.AddController(joy, true);
+
+            // Match the map state P1's controllers have right now (UI maps on while the menu is open).
+            var enabledCategories = new HashSet<int>(p0.controllers.maps.GetAllMaps()
+                .Where(m => m.enabled && !(m.controllerType == ControllerType.Joystick && m.controllerId == joy.id))
+                .Select(m => m.categoryId));
+            foreach (var map in p0.controllers.maps.GetMaps(ControllerType.Joystick, joy.id) ?? Enumerable.Empty<ControllerMap>())
+                map.enabled = enabledCategories.Contains(map.categoryId);
+
+            _lentJoystick = joy;
+        }
+
+        private void ReturnJoystick()
+        {
+            var joy = _lentJoystick;
+            _lentJoystick = null;
+            if (!_coopEnabled || _p2Rewired == null || joy == null || !ReInput.controllers.Joysticks.Contains(joy)) return;
+            CoopInput.PreferredJoystick = joy;
+            CoopInput.AssignJoystick(_p2Rewired);
+            if (P2 != null && P2.Input != null) P2.Input.ClearInputs(); // don't carry the menu's last press into gameplay
         }
 
         internal static void TeleportNear(PlayerController p2, PlayerController p1)

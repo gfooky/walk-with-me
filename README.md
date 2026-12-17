@@ -30,6 +30,7 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
 | Key | Action |
 |---|---|
 | **Start** → *Join as Player 2* / *Leave co-op* | Add or remove Player 2 (pause menu) |
+| **Start** (P2's controller) | Pause; both players can use the pause menu |
 
 **Controllers:**
 - With **two controllers**, P2 gets the last one connected.
@@ -57,10 +58,10 @@ The main options are also in the game's own **Settings** menu, in a **CO-OP** se
 
 ## Known limitations
 
-- Only P1 can pause the game and open the inventory menu.
+- Only P1 can open the inventory menu.
 - Menus opened by P2, such as the number lock, are controlled by P1's controller.
 - P2's equipment is not saved and resets to the character's default loadout on every level and respawn.
-- While P1 is downed, the pause button doesn't work.
+- While P1 is downed, P1's pause button doesn't work (P2 can still pause).
 - The HUD for P2 is a simple placeholder overlay.
 
 ## Building from source
