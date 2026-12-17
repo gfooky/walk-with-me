@@ -15,7 +15,7 @@ using Odaclick.TWD.Services.SceneNames;
 using Rewired;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UInput = UnityEngine.Input;
+
 using PlayerController = Odaclick.TWD.Agents.Players.PlayerController;
 
 namespace TWDLocalCoop
@@ -36,6 +36,7 @@ namespace TWDLocalCoop
         private bool _diagnosticsLogged;
         private float _respawnAt = -1f;
         private PlayableCharacter _p2Character = PlayableCharacter.NONE;
+        private int _p2Skin;
         private Player _p2Rewired;
         private Transform _cameraTarget;
         private PlayerController _lastP1;
@@ -49,11 +50,12 @@ namespace TWDLocalCoop
         internal bool CoopEnabled => _coopEnabled;
 
         /// <summary>Called from the pause menu: start co-op with this controller for P2.</summary>
-        internal void Join(Joystick joy, PlayableCharacter character = PlayableCharacter.NONE)
+        internal void Join(Joystick joy, PlayableCharacter character = PlayableCharacter.NONE, int skin = 0)
         {
             if (_coopEnabled) return;
             CoopInput.PreferredJoystick = joy;
             if (character != PlayableCharacter.NONE) _p2Character = character;
+            _p2Skin = skin;
             Toggle(GetP1());
         }
 
@@ -115,6 +117,7 @@ namespace TWDLocalCoop
         private void Update()
         {
             var p1 = GetP1();
+            CharacterPicker.Tick();
 
             // New level / reloaded checkpoint: a fresh P1 exists, so a pending game over is done.
             if (p1 != null && p1 != _lastP1)
@@ -129,8 +132,6 @@ namespace TWDLocalCoop
                 CoopInput.LogDiagnostics();
             }
 
-            if (UInput.GetKeyDown(Plugin.ToggleKey.Value)) Toggle(p1);
-            if (UInput.GetKeyDown(Plugin.CycleCharacterKey.Value) && _coopEnabled) CycleCharacter(p1);
 
             if (!_coopEnabled || _busy) return;
 
@@ -225,14 +226,6 @@ namespace TWDLocalCoop
             StartCoroutine(SpawnP2(p1));
         }
 
-        private void CycleCharacter(PlayerController p1)
-        {
-            if (_busy || p1 == null) return;
-            _p2Character = NextCharacter(_p2Character, p1.character);
-            DespawnP2();
-            _respawnAt = -1f; // Update respawns P2 next frame with the new character
-        }
-
         private static readonly PlayableCharacter[] AllCharacters =
             Enum.GetValues(typeof(PlayableCharacter)).Cast<PlayableCharacter>().Where(c => c != PlayableCharacter.NONE).ToArray();
 
@@ -317,6 +310,7 @@ namespace TWDLocalCoop
                 stats.OnHealthPercentageChanged?.Invoke(stats.HealthRatio);
 
                 p2.Movement.TryTeleportToPosition(pos);
+                if (p2.PlayerSkin != null) p2.PlayerSkin.ReplaceSkin(_p2Skin);
 
                 Plugin.Log.LogInfo($"P2 spawned as {_p2Character} (health {stats.CurrentHealthDataSource}/{stats.baseStats.TotalHealth}, faction {p2.faction}).");
                 Notify($"P2 joined as {_p2Character}.");

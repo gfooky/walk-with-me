@@ -15,8 +15,6 @@ namespace TWDLocalCoop
 
         internal static ManualLogSource Log;
 
-        internal static ConfigEntry<KeyCode> ToggleKey;
-        internal static ConfigEntry<KeyCode> CycleCharacterKey;
         internal static ConfigEntry<float> LeashDistance;
         internal static ConfigEntry<float> RespawnDelay;
         internal static ConfigEntry<DownedMode> DownedModeSetting;
@@ -33,8 +31,6 @@ namespace TWDLocalCoop
         {
             Log = Logger;
 
-            ToggleKey = Config.Bind("Controls", "ToggleP2", KeyCode.F8, "Spawns or removes Player 2.");
-            CycleCharacterKey = Config.Bind("Controls", "CycleP2Character", KeyCode.F9, "Switches Player 2's character (respawns P2).");
             LeashDistance = Config.Bind("Gameplay", "LeashDistance", 16f, "If P2 gets farther than this from P1 (meters), P2 is teleported next to P1.");
             DownedModeSetting = Config.Bind("Gameplay", "DownedMode", DownedMode.Revive,
                 "What happens when a player runs out of health while the other one is still standing. " +
@@ -63,7 +59,7 @@ namespace TWDLocalCoop
             go.hideFlags = HideFlags.HideAndDontSave;
             go.AddComponent<CoopManager>();
 
-            Log.LogInfo($"{Name} {Version} loaded. {ToggleKey.Value} = toggle P2, {CycleCharacterKey.Value} = cycle P2 character.");
+            Log.LogInfo($"{Name} {Version} loaded. Pause with a second controller and pick Join as Player 2.");
         }
     }
 }

@@ -7,8 +7,8 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
 
 ## Features
 
-- **Drop-in Player 2.** During a level, press **Start** on the second controller to pause, then pick **Join as Player 2** and choose P2's character: that controller becomes P2's. Pick **Leave co-op** in the same menu to remove P2. **F8** does the same from the keyboard. Playing solo and switching to a controller never adds P2 by accident; you can also hide the option (Settings > CO-OP > Player 2 can join).
-- **Character choice.** P2 plays Rick, Michonne, Daryl or Negan, never the same character as P1. Press **F9** to cycle through them.
+- **Drop-in Player 2.** During a level, press **Start** on the second controller to pause, then pick **Join as Player 2** and choose P2's character: that controller becomes P2's. Pick **Leave co-op** in the same menu to remove P2. Playing solo and switching to a controller never adds P2 by accident; you can also hide the option (Settings > CO-OP > Player 2 can join).
+- **Character choice.** P2 picks a character, and a skin, on the game's own character selection screen. Only characters unlocked in your save are offered, never the same character as P1.
 - **Real combat.** Enemies see, hear and attack P2. P2 takes damage, rolls, uses melee and shoots.
 - **Interaction and loot.** P2 opens doors, searches containers and picks up items. A "P2: pick up / search / use" prompt shows above P2's head.
   - **Weapons** (ranged and melee) go to P2's own inventory.
@@ -30,8 +30,6 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
 | Key | Action |
 |---|---|
 | **Start** → *Join as Player 2* / *Leave co-op* | Add or remove Player 2 (pause menu) |
-| **F8** | Spawn or remove Player 2 |
-| **F9** | Cycle P2's character |
 
 **Controllers:**
 - With **two controllers**, P2 gets the last one connected.
@@ -109,6 +107,7 @@ Some systems the game ties to the save are redirected for P2:
 | `src/InteractionPatches.cs` | P2 interaction target selection, weapon loot, loadout flags, shared medkits |
 | `src/DownedSystem.cs` | Downed state, revive, checkpoint and auto-respawn modes, "everyone down" game over |
 | `src/FriendlyFirePatches.cs` | Optional friendly fire between P1 and P2 |
+| `src/CharacterPicker.cs` | P2 character selection built from the game's selection screen |
 | `src/PauseMenuPatches.cs` | Join as Player 2 / Leave co-op in the pause menu |
 | `src/SettingsMenuPatches.cs` | CO-OP section in the game's settings menu |
 | `src/UIPatches.cs` | Button glyphs follow P1's controller only |
