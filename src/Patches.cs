@@ -78,16 +78,19 @@ namespace TWDLocalCoop
                     Plugin.Log.LogError($"Method not found: {type.Name}.{name} (did the game update?)");
                     continue;
                 }
-                _currentTarget = $"{type.Name}.{name}";
                 harmony.Patch(target, transpiler: transpiler);
             }
 
             harmony.PatchAll(typeof(Patches).Assembly);
+
+            int count = 0;
+            foreach (var m in harmony.GetPatchedMethods()) count++;
+            Plugin.Log.LogInfo($"Harmony: {count} game methods patched.");
         }
 
-        private static string _currentTarget;
-
-        private static IEnumerable<CodeInstruction> ActorCheckTranspiler(IEnumerable<CodeInstruction> instructions)
+        // Harmony re-runs transpilers whenever another patch is added to the same method,
+        // so this can log more than once per method.
+        private static IEnumerable<CodeInstruction> ActorCheckTranspiler(IEnumerable<CodeInstruction> instructions, MethodBase original)
         {
             int replaced = 0;
             foreach (var ins in instructions)
@@ -105,8 +108,9 @@ namespace TWDLocalCoop
                     yield return ins;
                 }
             }
-            if (replaced == 0) Plugin.Log.LogWarning($"No isActor read replaced in {_currentTarget}");
-            else Plugin.Log.LogInfo($"Patch isActor: {_currentTarget} ({replaced}x)");
+            string name = $"{original.DeclaringType?.Name}.{original.Name}";
+            if (replaced == 0) Plugin.Log.LogWarning($"No isActor read replaced in {name}");
+            else Plugin.Log.LogDebug($"Patch isActor: {name} ({replaced}x)");
         }
     }
 
@@ -132,8 +136,12 @@ namespace TWDLocalCoop
     [HarmonyPatch(typeof(PlayerStats), nameof(PlayerStats.CurrentHealthDataSource), MethodType.Setter)]
     internal static class PlayerStats_HealthSet
     {
-        private static bool Prefix(PlayerStats __instance, float value)
+        private static bool Prefix(PlayerStats __instance, ref float value)
         {
+            // Co-op: lethal damage puts the player in the "downed" state instead of killing them.
+            if (value <= 0f && __instance.IsAlive && Downed.TryInterceptLethal(__instance.GetComponent<PlayerController>()))
+                value = 1f;
+
             if (!CoopState.IsP2(__instance)) return true;
             PlayerStats_HealthGet.CurrentHealth(__instance) = value;
             __instance.OnHealthPercentageChanged?.Invoke(__instance.HealthRatio);
@@ -171,7 +179,10 @@ namespace TWDLocalCoop
         private static bool Prefix(PlayerActorCharacterReplacement __instance) => !CoopState.IsP2(__instance);
     }
 
-    /// <summary>P2 dying doesn't trigger game over: CoopManager handles the respawn.</summary>
+    /// <summary>
+    /// P2 dying doesn't trigger game over while P1 is still standing: CoopManager respawns P2.
+    /// (Normally P2 goes "downed" instead of dying; this covers instant kills.)
+    /// </summary>
     [HarmonyPatch(typeof(ShowGameOver), "OnExecute")]
     internal static class ShowGameOver_SkipForP2
     {
@@ -183,6 +194,7 @@ namespace TWDLocalCoop
             if (agent == null) return true;
             var pc = agent.GetComponentInParent<PlayerController>();
             if (!CoopState.IsP2(pc)) return true;
+            if (!Downed.IsStanding(CoopState.GetP1())) return true; // nobody left: real game over
 
             Plugin.Log.LogInfo("P2 died: game over skipped.");
             EndAction?.Invoke(__instance, new object[] { true });

@@ -38,8 +38,9 @@ namespace TWDLocalCoop
         private PlayableCharacter _p2Character = PlayableCharacter.NONE;
         private Player _p2Rewired;
         private Transform _cameraTarget;
-        private string _status = "";
-        private float _statusUntil;
+        private PlayerController _lastP1;
+        private static string _status = "";
+        private static float _statusUntil;
 
         private static PlayerController P2 => CoopState.P2;
 
@@ -48,6 +49,7 @@ namespace TWDLocalCoop
             var go = new GameObject("TWDLocalCoop_CameraTarget");
             go.transform.SetParent(transform, false);
             _cameraTarget = go.transform;
+            Downed.Host = this;
         }
 
         // ------------------------------------------------------------------
@@ -82,6 +84,13 @@ namespace TWDLocalCoop
         {
             var p1 = GetP1();
 
+            // New level / reloaded checkpoint: a fresh P1 exists, so a pending game over is done.
+            if (p1 != null && p1 != _lastP1)
+            {
+                _lastP1 = p1;
+                Downed.AllowDeath = false;
+            }
+
             if (!_diagnosticsLogged && p1 != null && ReInput.isReady)
             {
                 _diagnosticsLogged = true;
@@ -104,23 +113,28 @@ namespace TWDLocalCoop
             }
             if (!p2Alive) return;
 
-            // Cutscenes: freeze P2 and bring it back next to P1 when they end.
+            // Cutscenes: get everyone up, freeze P2, and bring it back next to P1 when they end.
             if (igs != _p2WasInIgs)
             {
                 _p2WasInIgs = igs;
+                if (igs && Downed.AnyDowned) Downed.ReviveAll(p1);
                 P2.Input.active = !igs;
                 if (igs) P2.Input.ClearInputs();
                 else if (p1 != null) TeleportNear(P2, p1);
             }
 
+            // P2 normally goes "downed" instead of dying; this covers instant kills.
             if (P2.Stats.IsDead)
             {
                 StartCoroutine(HandleP2Death());
                 return;
             }
 
-            // Leash: P2 can't wander too far (the camera is shared).
-            if (!igs && p1 != null && Vector3.Distance(p1.transform.position, P2.transform.position) > Plugin.LeashDistance.Value)
+            Downed.Tick();
+
+            // Leash: P2 can't wander too far (the camera is shared). Disabled while someone is
+            // down, so the standing player can reach a checkpoint or fight on their own.
+            if (!igs && !Downed.AnyDowned && p1 != null && Vector3.Distance(p1.transform.position, P2.transform.position) > Plugin.LeashDistance.Value)
                 TeleportNear(P2, p1);
         }
 
@@ -136,7 +150,11 @@ namespace TWDLocalCoop
 
             if (useShared)
             {
-                _cameraTarget.position = Vector3.Lerp(p1Target.position, P2.transform.position, Plugin.CameraP2Weight.Value);
+                // Follow whoever is standing; the midpoint when both are.
+                float weight = Plugin.CameraP2Weight.Value;
+                if (Downed.IsDowned(p1) && !Downed.IsDowned(P2)) weight = 1f;
+                else if (Downed.IsDowned(P2) && !Downed.IsDowned(p1)) weight = 0f;
+                _cameraTarget.position = Vector3.Lerp(p1Target.position, P2.transform.position, weight);
                 _cameraTarget.rotation = p1Target.rotation;
                 if (CameraTarget(cam) != _cameraTarget)
                 {
@@ -161,6 +179,7 @@ namespace TWDLocalCoop
             if (_coopEnabled)
             {
                 _coopEnabled = false;
+                if (Downed.IsDowned(p1)) Downed.Revive(p1);
                 DespawnP2();
                 CoopInput.ReleaseJoystick(_p2Rewired);
                 _p2Rewired = null;
@@ -282,7 +301,7 @@ namespace TWDLocalCoop
             return t.position - t.forward * 1.2f + t.right * 1.2f;
         }
 
-        private static void TeleportNear(PlayerController p2, PlayerController p1)
+        internal static void TeleportNear(PlayerController p2, PlayerController p1)
         {
             var pos = SpawnPositionNear(p1);
             if (!p2.Movement.TryTeleportToPosition(pos))
@@ -291,7 +310,11 @@ namespace TWDLocalCoop
 
         private void DespawnP2()
         {
-            if (P2 != null) Destroy(P2.gameObject);
+            if (P2 != null)
+            {
+                Downed.Forget(P2);
+                Destroy(P2.gameObject);
+            }
             CoopState.P2 = null;
         }
 
@@ -309,7 +332,7 @@ namespace TWDLocalCoop
         // Simple HUD (IMGUI)
         // ------------------------------------------------------------------
 
-        private void Notify(string msg)
+        internal static void Notify(string msg)
         {
             Plugin.Log.LogInfo(msg);
             _status = msg;
@@ -338,6 +361,48 @@ namespace TWDLocalCoop
                 GUI.Box(new Rect(Screen.width - 340, y, 320, 34), _status, _style);
 
             DrawP2InteractionPrompt();
+            DrawDownedPlayers();
+        }
+
+        private GUIStyle _downedStyle;
+
+        /// <summary>Label, revive progress bar and hint above each downed player.</summary>
+        private void DrawDownedPlayers()
+        {
+            if (!Downed.AnyDowned || InGameSequence.IGS_PLAYING) return;
+            var cam = Camera.main;
+            if (cam == null) return;
+            if (_downedStyle == null)
+                _downedStyle = new GUIStyle(GUI.skin.box) { fontSize = 16, alignment = TextAnchor.MiddleCenter, wordWrap = true };
+
+            foreach (var pc in Downed.DownedPlayers)
+            {
+                Vector3 sp = cam.WorldToScreenPoint(pc.transform.position + Vector3.up * 1.6f);
+                if (sp.z <= 0f) continue;
+                string who = CoopState.IsP2(pc) ? "P2" : "P1";
+                string partner = CoopState.IsP2(pc) ? "P1" : "P2";
+
+                string text;
+                switch (Plugin.DownedModeSetting.Value)
+                {
+                    case DownedMode.Revive: text = $"{who} DOWN\n{partner}: hold Interact to revive"; break;
+                    case DownedMode.Checkpoint: text = $"{who} DOWN\nuntil next checkpoint"; break;
+                    default:
+                        float left = Mathf.Max(0f, Plugin.RespawnDelay.Value - Downed.TimeDown(pc));
+                        text = $"{who} DOWN\nback in {left:0}s"; break;
+                }
+
+                var rect = new Rect(sp.x - 120f, Screen.height - sp.y - 30f, 240f, 48f);
+                GUI.Box(rect, text, _downedStyle);
+
+                float progress = Downed.ReviveProgress(pc);
+                if (progress > 0f)
+                {
+                    var bg = new Rect(rect.x, rect.yMax + 2f, rect.width, 8f);
+                    GUI.DrawTexture(bg, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0f, 0f, 0f, 0.6f), 0, 0);
+                    GUI.DrawTexture(new Rect(bg.x, bg.y, bg.width * progress, bg.height), Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.3f, 0.85f, 0.3f), 0, 0);
+                }
+            }
         }
 
         private GUIStyle _promptStyle;

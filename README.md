@@ -2,7 +2,7 @@
 
 A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* (PC). A second player joins on the same PC with their own controller and character.
 
-> **Status:** early prototype (v0.2). Expect bugs.
+> **Status:** early prototype (v0.3). Expect bugs.
 > Unofficial fan mod. It is not affiliated with or endorsed by Odaclick, Trailmark Games, Skybound or AMC.
 
 ## Features
@@ -16,7 +16,12 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
   - **Keys, lore, knowledge and progression items** go to the save and count for both players.
 - **Separate health.** P2 has their own health, and nothing about P2 is written to your save file.
 - **Shared camera.** The camera follows the midpoint between both players. If P2 wanders too far, P2 is teleported back next to P1.
-- **Respawn instead of game over.** When P2 dies, P2 comes back after a few seconds.
+- **Downed, not dead.** A player who runs out of health falls down instead of dying, as long as the partner is still standing. It's game over only when both players are down. What happens next depends on the `DownedMode` setting:
+  - **Revive** (default): the partner holds **Interact** next to the downed player for 3 seconds.
+  - **Checkpoint**: the downed player stays out until the next checkpoint or the end of the level. Either player can trigger checkpoints.
+  - **AutoRespawn**: the downed player gets back up by themselves after a few seconds.
+
+  In every mode, reaching a checkpoint revives any downed player. Downed players are invulnerable and ignored by enemies, and the camera follows whoever is still standing.
 - **Cutscenes and level changes.** P2 is frozen during cutscenes and re-spawned automatically on level change.
 
 ## Controls
@@ -40,8 +45,10 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
 
 `<game>/BepInEx/config/twd.localcoop.cfg` is created on first run. It holds:
 - the key bindings
+- the downed mode (`Revive`, `Checkpoint` or `AutoRespawn`)
+- revive time, range and health
+- the auto-respawn delay
 - the leash distance
-- the P2 respawn delay
 - the camera weight
 - the HUD toggle
 
@@ -50,7 +57,7 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
 - Only P1 can pause the game and open the inventory menu.
 - Menus opened by P2, such as the number lock, are controlled by P1's controller.
 - P2's equipment is not saved and resets to the character's default loadout on every level and respawn.
-- P1 dying still triggers the normal game over, even if P2 is alive.
+- While P1 is downed, the pause button doesn't work.
 - The HUD for P2 is a simple placeholder overlay.
 
 ## Building from source
@@ -95,3 +102,5 @@ Some systems the game ties to the save are redirected for P2:
 | `src/CoopInput.cs` | Assigns a Rewired controller to P2 |
 | `src/Patches.cs` | `isActor` transpilers, P2 health outside the save, P2 game-over bypass |
 | `src/InteractionPatches.cs` | P2 interaction target selection, weapon loot, loadout flags, shared medkits |
+| `src/DownedSystem.cs` | Downed state, revive, checkpoint and auto-respawn modes, "everyone down" game over |
+| `src/DownedPatches.cs` | Makes downed players untouchable, checkpoint revive hook, P2 checkpoint triggering |
