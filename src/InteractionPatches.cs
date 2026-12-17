@@ -1,11 +1,16 @@
 using HarmonyLib;
+using Odaclick.TWD.Agents.Players;
 using Odaclick.TWD.Agents.Players.Components;
 using Odaclick.TWD.Items;
 using Odaclick.TWD.Items.Weapons;
 using Odaclick.TWD.Items.Weapons.Melee;
 using Odaclick.TWD.Items.Weapons.Ranged;
 using Odaclick.TWD.LevelComponents.Interactables;
+using System.Collections.Generic;
+using System.Reflection;
 using Odaclick.TWD.LevelComponents.Interactables.Lootables;
+using Odaclick.TWD.Services;
+using Odaclick.TWD.Services.ItemOverrideService;
 using UnityEngine;
 
 namespace TWDLocalCoop
@@ -77,6 +82,76 @@ namespace TWDLocalCoop
     // Keys, lore, knowledge, progression items and medkits still go through the event
     // (they live in the save and are shared by both players).
     // ---------------------------------------------------------------------
+
+    // ---------------------------------------------------------------------
+    // Character-specific items. Items on the ground are swapped for the version
+    // of P1's character (ItemOverrideService), e.g. a base revolver becomes
+    // "Rick's Magnum" when P1 is Rick. When P2 loots one, P2 gets the version
+    // for P2's own character instead, and the original stays on the ground for
+    // P1 (scripted pickups like the tutorial weapon keep working).
+    // ---------------------------------------------------------------------
+
+    [HarmonyPatch(typeof(PlayerInteraction), "Loot")]
+    internal static class PlayerInteraction_CharacterItemsForP2
+    {
+        private static readonly MethodInfo LootItem = AccessTools.Method(typeof(PlayerInteraction), "LootItem");
+        private static readonly PlayableCharacter[] Characters =
+            { PlayableCharacter.RICK, PlayableCharacter.MICHONNE, PlayableCharacter.DARYL, PlayableCharacter.NEGAN };
+
+        /// <summary>Ground items P2 already took its own copy of (instance ids).</summary>
+        private static readonly HashSet<int> _takenByP2 = new HashSet<int>();
+
+        private static bool Prefix(PlayerInteraction __instance, ILootable lootable)
+        {
+            if (!CoopState.IsP2(__instance)) return true;
+            if (!(lootable is LootableGenericItem ground)) return true;
+            var item = ground.lootItem;
+            if (!(item is RangedWeapon) && !(item is MeleeWeapon)) return true;
+
+            ItemOverrideService overrides;
+            try { overrides = ServiceLocator.Get<ItemOverrideService>(); }
+            catch { return true; }
+            if (overrides?.itemOverrides == null) return true;
+
+            // Is this the character-specific version of some base item?
+            BaseItemSO baseSO = null;
+            foreach (var entry in overrides.itemOverrides)
+            {
+                if (entry?.baseItem == null) continue;
+                foreach (var c in Characters)
+                {
+                    if (entry.GetOverride(c)?.itemSO == item.itemSO) { baseSO = entry.baseItem; break; }
+                }
+                if (baseSO != null) break;
+            }
+            if (baseSO == null) return true; // generic item: normal loot
+
+            var p2 = CoopState.P2;
+            int id = ground.GetInstanceID();
+            if (_takenByP2.Contains(id))
+            {
+                CoopManager.Notify("P2 already took their share of this. It's for P1.");
+                return false;
+            }
+
+            var own = overrides.GetOverrideItem(baseSO, p2.character);
+            if (own == null || own.itemSO == null)
+            {
+                CoopManager.Notify("P2 can't use this weapon. Leave it for P1.");
+                return false;
+            }
+
+            var copy = (BaseItem)own.Clone();
+            copy.Initialize();
+            if ((bool)LootItem.Invoke(__instance, new object[] { copy }))
+            {
+                _takenByP2.Add(id);
+                Plugin.Log.LogInfo($"P2 looted its own version of {baseSO.name}: {own.itemSO.name} (ground item {item.itemSO.name} left for P1).");
+                CoopManager.Notify("P2 got their own version of this weapon.");
+            }
+            return false;
+        }
+    }
 
     [HarmonyPatch(typeof(PlayerInteraction), "LootItem")]
     internal static class PlayerInteraction_LootWeaponsForP2
