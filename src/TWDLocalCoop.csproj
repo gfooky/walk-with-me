@@ -40,6 +40,7 @@
     <Reference Include="UnityEngine.UIModule"><HintPath>$(Managed)UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Unity.TextMeshPro"><HintPath>$(Managed)Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Unity.Localization"><HintPath>$(Managed)Unity.Localization.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIElementsModule"><HintPath>$(Managed)UnityEngine.UIElementsModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Rewired_Core"><HintPath>$(Managed)Rewired_Core.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="NodeCanvas"><HintPath>$(Managed)NodeCanvas.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="ParadoxNotion"><HintPath>$(Managed)ParadoxNotion.dll</HintPath><Private>false</Private></Reference>

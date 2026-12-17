@@ -49,10 +49,11 @@ namespace TWDLocalCoop
         internal bool CoopEnabled => _coopEnabled;
 
         /// <summary>Called from the pause menu: start co-op with this controller for P2.</summary>
-        internal void Join(Joystick joy)
+        internal void Join(Joystick joy, PlayableCharacter character = PlayableCharacter.NONE)
         {
             if (_coopEnabled) return;
             CoopInput.PreferredJoystick = joy;
+            if (character != PlayableCharacter.NONE) _p2Character = character;
             Toggle(GetP1());
         }
 
@@ -63,6 +64,16 @@ namespace TWDLocalCoop
         }
 
         internal static bool GameplayReady => IsGameplayReady(GetP1());
+
+        internal static PlayerController P1 => GetP1();
+
+        /// <summary>Characters P2 can play: every playable character except P1's.</summary>
+        internal static IEnumerable<PlayableCharacter> SelectableCharacters()
+        {
+            var css = TryService<CharacterSelectionService>();
+            var p1 = GetP1();
+            return AllCharacters.Where(c => (p1 == null || c != p1.character) && css?.playableCharacters?.GetPlayer(c) != null);
+        }
 
         private void Awake()
         {

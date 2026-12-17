@@ -7,7 +7,7 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
 
 ## Features
 
-- **Drop-in Player 2.** During a level, press **Start** on the second controller to pause, then pick **Join as Player 2**: that controller becomes P2's. Pick **Leave co-op** in the same menu to remove P2. **F8** does the same from the keyboard. Playing solo and switching to a controller never adds P2 by accident; you can also hide the option (Settings > CO-OP > Player 2 can join).
+- **Drop-in Player 2.** During a level, press **Start** on the second controller to pause, then pick **Join as Player 2** and choose P2's character: that controller becomes P2's. Pick **Leave co-op** in the same menu to remove P2. **F8** does the same from the keyboard. Playing solo and switching to a controller never adds P2 by accident; you can also hide the option (Settings > CO-OP > Player 2 can join).
 - **Character choice.** P2 plays Rick, Michonne, Daryl or Negan, never the same character as P1. Press **F9** to cycle through them.
 - **Real combat.** Enemies see, hear and attack P2. P2 takes damage, rolls, uses melee and shoots.
 - **Interaction and loot.** P2 opens doors, searches containers and picks up items. A "P2: pick up / search / use" prompt shows above P2's head.
