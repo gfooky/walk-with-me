@@ -114,6 +114,12 @@ namespace TWDLocalCoop
                 return false;
             }
             damage = damage.DmgMultiplier(UnityEngine.Mathf.Max(0f, Plugin.FriendlyFireDamage.Value));
+
+            // The hit reaction only plays when hitstunDamage beats the target's HitstunArmor.
+            // Player attacks are tuned against enemies (and scaled down above), so they rarely
+            // beat a player's armor: make every hit between partners make the target flinch.
+            if (damage.healthDamage > 0f)
+                damage.hitstunDamage = UnityEngine.Mathf.Max(damage.hitstunDamage, target.Stats.baseStats.HitstunArmor + 0.01f);
             return true;
         }
     }
