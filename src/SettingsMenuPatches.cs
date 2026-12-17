@@ -113,7 +113,7 @@ namespace TWDLocalCoop
                     description, descriptionText),
 
                 CreateRow(menu, template, content, "P2 HUD",
-                    "Shows Player 2's health, weapons and ammo on the right side of the screen, in the game's own HUD style.",
+                    "Shows Player 2's health, weapons and ammo next to P1's, in the game's own HUD style.",
                     new[] { "Off", "On" },
                     () => Plugin.ShowHud.Value ? 1 : 0,
                     i => Plugin.ShowHud.Value = i == 1,

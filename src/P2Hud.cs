@@ -12,8 +12,8 @@ namespace TWDLocalCoop
 {
     /// <summary>
     /// Player 2's HUD: second copies of the game's own health and weapons HUDs (name, health bar,
-    /// medkits, cooldowns, weapons, ammo) bound to P2 through their SetPlayer API, mirrored to the
-    /// right side of the screen. They show and hide together with P1's HUD (cutscenes, menus).
+    /// medkits, cooldowns, weapons, ammo) bound to P2 through their SetPlayer API, stacked next to
+    /// P1's matching blocks. They show and hide together with P1's HUD (cutscenes, menus).
     /// </summary>
     internal static class P2Hud
     {
@@ -51,6 +51,47 @@ namespace TWDLocalCoop
 
             SyncVisibility(ui.Health, _health);
             SyncVisibility(ui.Weapons, _weapons);
+
+            // Place P2's blocks once P1's are laid out (their size is only known then).
+            if (!_stacked && IsShown(ui.Health) && IsShown(ui.Weapons))
+            {
+                Canvas.ForceUpdateCanvases();
+                _stacked = Stack(_health.transform, ui.Health.transform) & Stack(_weapons.transform, ui.Weapons.transform);
+            }
+        }
+
+        private static bool _stacked;
+
+        private const float StackMargin = 12f;
+
+        private static bool IsShown(Component c) => c != null && c.gameObject.activeInHierarchy;
+
+        /// <summary>
+        /// Puts each of P2's HUD blocks right next to P1's matching block, on the inner side
+        /// (above a block anchored to the bottom, below one anchored to the top), so both
+        /// players' health sit together in one corner and both weapon panels in the other.
+        /// Full-screen elements (like the low-health vignette) stay where they are.
+        /// </summary>
+        private static bool Stack(Transform p2Root, Transform p1Root)
+        {
+            var canvasHeight = (p1Root as RectTransform)?.rect.height ?? Screen.height;
+            int count = Mathf.Min(p2Root.childCount, p1Root.childCount);
+            bool any = false;
+            for (int i = 0; i < count; i++)
+            {
+                if (!(p1Root.GetChild(i) is RectTransform a) || !(p2Root.GetChild(i) is RectTransform b)) continue;
+                var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(a);
+                float height = bounds.size.y * a.localScale.y;
+                if (height < 1f) continue;                   // not laid out yet
+                if (height > canvasHeight * 0.4f) continue;  // full-screen overlay
+                float dir = (a.anchorMin.y + a.anchorMax.y) * 0.5f < 0.5f ? 1f : -1f;
+                b.anchorMin = a.anchorMin;
+                b.anchorMax = a.anchorMax;
+                b.pivot = a.pivot;
+                b.anchoredPosition = a.anchoredPosition + new Vector2(0f, dir * (height + StackMargin));
+                any = true;
+            }
+            return any;
         }
 
         private static void Create(UIService ui)
@@ -69,29 +110,13 @@ namespace TWDLocalCoop
             _health.name = "TWDLocalCoop_P2HUDHealth";
             _weapons = Object.Instantiate(weaponsPrefab, parent);
             _weapons.name = "TWDLocalCoop_P2HUDWeapons";
-            Mirror(_health.transform);
-            Mirror(_weapons.transform);
+            _stacked = false;
 
             // Same draw order as P1's copies.
             if (ui.Health != null) _health.transform.SetSiblingIndex(ui.Health.transform.GetSiblingIndex() + 1);
             if (ui.Weapons != null) _weapons.transform.SetSiblingIndex(ui.Weapons.transform.GetSiblingIndex() + 1);
             _boundTo = null;
             Plugin.Log.LogInfo("P2 HUD created.");
-        }
-
-        /// <summary>Moves every top-level HUD element to the opposite side of the screen.</summary>
-        private static void Mirror(Transform root)
-        {
-            foreach (Transform child in root)
-            {
-                if (!(child is RectTransform rt)) continue;
-                var min = rt.anchorMin;
-                var max = rt.anchorMax;
-                rt.anchorMin = new Vector2(1f - max.x, min.y);
-                rt.anchorMax = new Vector2(1f - min.x, max.y);
-                rt.pivot = new Vector2(1f - rt.pivot.x, rt.pivot.y);
-                rt.anchoredPosition = new Vector2(-rt.anchoredPosition.x, rt.anchoredPosition.y);
-            }
         }
 
         /// <summary>Show P2's HUD exactly when P1's is shown.</summary>

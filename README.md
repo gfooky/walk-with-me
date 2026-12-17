@@ -103,7 +103,7 @@ Some systems the game ties to the save are redirected for P2:
 |---|---|
 | `src/Plugin.cs` | Entry point and config |
 | `src/CoopManager.cs` | P2 spawn, shared camera, leash, death, cutscenes, pause, on-screen messages |
-| `src/P2Hud.cs` | P2's HUD: copies of the game's health and weapons HUD, on the right side |
+| `src/P2Hud.cs` | P2's HUD: copies of the game's health and weapons HUD, stacked next to P1's |
 | `src/CoopInput.cs` | Assigns a Rewired controller to P2 |
 | `src/Patches.cs` | `isActor` transpilers, P2 health outside the save, P2 game-over bypass |
 | `src/InteractionPatches.cs` | P2 interaction target selection, weapon loot, loadout flags, shared medkits |

@@ -50,7 +50,7 @@ namespace TWDLocalCoop
                 "Damage multiplier for hits between players when FriendlyFire is on (1 = full damage).");
             RespawnDelay = Config.Bind("Gameplay", "RespawnDelay", 8f, "Seconds until a downed player gets back up (AutoRespawn mode).");
             CameraP2Weight = Config.Bind("Camera", "P2Weight", 0.5f, "0 = camera follows P1 only, 0.5 = midpoint between both players.");
-            ShowHud = Config.Bind("HUD", "ShowP2Hud", true, "Shows Player 2's HUD (health, medkits, weapons and ammo) on the right side of the screen.");
+            ShowHud = Config.Bind("HUD", "ShowP2Hud", true, "Shows Player 2's HUD (health, medkits, weapons and ammo), next to P1's.");
 
             Patches.Apply(new Harmony(Guid));
 
