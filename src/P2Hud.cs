@@ -153,3 +153,22 @@ namespace TWDLocalCoop
         }
     }
 }
+
+namespace TWDLocalCoop
+{
+    /// <summary>
+    /// The low-health warning is a full-screen red vignette (plus rumble on P1's controller).
+    /// On P2's HUD copy it would cover the whole shared screen, and it got stuck on because P2's
+    /// health is still empty when the HUD binds to it. P2's health bar already shows low health.
+    /// </summary>
+    [HarmonyLib.HarmonyPatch(typeof(Odaclick.TWD.UI.HUD.Health.HUDHealthCritical), nameof(Odaclick.TWD.UI.HUD.Health.HUDHealthCritical.SetController))]
+    internal static class HUDHealthCritical_NotForP2
+    {
+        private static bool Prefix(Odaclick.TWD.UI.HUD.Health.HUDHealthCritical __instance, Odaclick.TWD.Agents.Players.PlayerController playerController)
+        {
+            if (!CoopState.IsP2(playerController)) return true;
+            __instance.gameObject.SetActive(false);
+            return false;
+        }
+    }
+}
