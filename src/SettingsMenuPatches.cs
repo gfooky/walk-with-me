@@ -112,8 +112,8 @@ namespace TWDLocalCoop
                     i => Plugin.FriendlyFireDamage.Value = FriendlyFireSteps[i],
                     description, descriptionText),
 
-                CreateRow(menu, template, content, "P2 health bar",
-                    "Shows Player 2's health in the corner of the screen.",
+                CreateRow(menu, template, content, "P2 HUD",
+                    "Shows Player 2's health, weapons and ammo on the right side of the screen, in the game's own HUD style.",
                     new[] { "Off", "On" },
                     () => Plugin.ShowHud.Value ? 1 : 0,
                     i => Plugin.ShowHud.Value = i == 1,

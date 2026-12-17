@@ -175,6 +175,7 @@ namespace TWDLocalCoop
 
         private void LateUpdate()
         {
+            P2Hud.Tick(_coopEnabled ? P2 : null);
             var cam = TryService<MultiCameraService>();
             if (cam == null) return;
             var p1 = GetP1();
@@ -430,22 +431,12 @@ namespace TWDLocalCoop
 
         private void OnGUI()
         {
-            if (!Plugin.ShowHud.Value) return;
             if (_style == null)
                 _style = new GUIStyle(GUI.skin.box) { fontSize = 18, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(12, 12, 6, 6) };
 
-            float y = 20f;
-            if (_coopEnabled && P2 != null && P2.Stats != null)
-            {
-                var s = P2.PlayerStats;
-                float hp = s.CurrentHealthDataSource, max = s.baseStats.TotalHealth;
-                GUI.Box(new Rect(Screen.width - 340, y, 320, 34), $"P2 {_p2Character}   HP {hp:0}/{max:0}", _style);
-                var bar = new Rect(Screen.width - 340, y + 36, 320 * Mathf.Clamp01(hp / Mathf.Max(1f, max)), 8);
-                GUI.DrawTexture(bar, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.8f, 0.15f, 0.15f), 0, 0);
-                y += 52f;
-            }
+            // P2's health and weapons are shown by P2Hud (copies of the game's HUD).
             if (Time.unscaledTime < _statusUntil)
-                GUI.Box(new Rect(Screen.width - 340, y, 320, 34), _status, _style);
+                GUI.Box(new Rect((Screen.width - 520) / 2f, 20f, 520, 34), _status, _style);
 
             DrawP2InteractionPrompt();
             DrawDownedPlayers();
