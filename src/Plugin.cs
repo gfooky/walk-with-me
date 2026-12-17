@@ -23,6 +23,8 @@ namespace TWDLocalCoop
         internal static ConfigEntry<float> ReviveTime;
         internal static ConfigEntry<float> ReviveRange;
         internal static ConfigEntry<float> ReviveHealthPercent;
+        internal static ConfigEntry<bool> FriendlyFire;
+        internal static ConfigEntry<float> FriendlyFireDamage;
         internal static ConfigEntry<float> CameraP2Weight;
         internal static ConfigEntry<bool> ShowHud;
 
@@ -42,6 +44,10 @@ namespace TWDLocalCoop
             ReviveTime = Config.Bind("Gameplay", "ReviveTime", 3f, "Seconds the partner must hold Interact to revive (Revive mode).");
             ReviveRange = Config.Bind("Gameplay", "ReviveRange", 1.8f, "How close (meters) the partner must be to revive (Revive mode).");
             ReviveHealthPercent = Config.Bind("Gameplay", "ReviveHealthPercent", 0.35f, "Fraction of max health a revived player gets back (0.05 - 1).");
+            FriendlyFire = Config.Bind("Gameplay", "FriendlyFire", false,
+                "If true, players can hurt each other with melee, explosions and stray bullets. Aim assist never locks on to the partner.");
+            FriendlyFireDamage = Config.Bind("Gameplay", "FriendlyFireDamage", 0.5f,
+                "Damage multiplier for hits between players when FriendlyFire is on (1 = full damage).");
             RespawnDelay = Config.Bind("Gameplay", "RespawnDelay", 8f, "Seconds until a downed player gets back up (AutoRespawn mode).");
             CameraP2Weight = Config.Bind("Camera", "P2Weight", 0.5f, "0 = camera follows P1 only, 0.5 = midpoint between both players.");
             ShowHud = Config.Bind("HUD", "ShowP2Hud", true, "Shows P2's health in the corner of the screen.");

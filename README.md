@@ -22,6 +22,7 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
   - **AutoRespawn**: the downed player gets back up by themselves after a few seconds.
 
   In every mode, reaching a checkpoint revives any downed player. Downed players are invulnerable and ignored by enemies, and the camera follows whoever is still standing.
+- **Optional friendly fire** (off by default). When on, melee, explosions and stray bullets can hurt your partner (half damage by default). Aim assist never locks on to the partner.
 - **Cutscenes and level changes.** P2 is frozen during cutscenes and re-spawned automatically on level change.
 
 ## Controls
@@ -48,6 +49,7 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
 - the downed mode (`Revive`, `Checkpoint` or `AutoRespawn`)
 - revive time, range and health
 - the auto-respawn delay
+- friendly fire on/off and its damage multiplier
 - the leash distance
 - the camera weight
 - the HUD toggle
@@ -103,5 +105,6 @@ Some systems the game ties to the save are redirected for P2:
 | `src/Patches.cs` | `isActor` transpilers, P2 health outside the save, P2 game-over bypass |
 | `src/InteractionPatches.cs` | P2 interaction target selection, weapon loot, loadout flags, shared medkits |
 | `src/DownedSystem.cs` | Downed state, revive, checkpoint and auto-respawn modes, "everyone down" game over |
+| `src/FriendlyFirePatches.cs` | Optional friendly fire between P1 and P2 |
 | `src/UIPatches.cs` | Button glyphs follow P1's controller only |
 | `src/DownedPatches.cs` | Makes downed players untouchable, checkpoint revive hook, P2 checkpoint triggering |
