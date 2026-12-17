@@ -73,8 +73,9 @@ namespace TWDLocalCoop
             var list = (List<UIGenericSelectable>)SelectableListGetter.Invoke(menu, null);
 
             // The shared description box is driven by localization. Our rows switch it to plain
-            // text; selecting any of the game's rows switches it back.
-            foreach (var original in list.ToList())
+            // text; selecting any of the game's own rows switches it back (rows added by mods, named
+            // "TWD...", are skipped so one mod does not undo another's text).
+            foreach (var original in list.Where(s => s != null && !s.name.StartsWith("TWD")).ToList())
                 original.OnSelected.AddListener(_ => { if (description != null) description.enabled = true; });
 
             var title = Object.Instantiate(titleTemplate.gameObject, content);
