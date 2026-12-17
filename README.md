@@ -44,6 +44,8 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
 
 ## Configuration
 
+The main options are also in the game's own **Settings** menu, in a **CO-OP** section at the bottom: downed mode, friendly fire, friendly fire damage and the P2 health bar. Changes there are saved to the .cfg right away.
+
 `<game>/BepInEx/config/twd.localcoop.cfg` is created on first run. It holds:
 - the key bindings
 - the downed mode (`Revive`, `Checkpoint` or `AutoRespawn`)
@@ -106,5 +108,6 @@ Some systems the game ties to the save are redirected for P2:
 | `src/InteractionPatches.cs` | P2 interaction target selection, weapon loot, loadout flags, shared medkits |
 | `src/DownedSystem.cs` | Downed state, revive, checkpoint and auto-respawn modes, "everyone down" game over |
 | `src/FriendlyFirePatches.cs` | Optional friendly fire between P1 and P2 |
+| `src/SettingsMenuPatches.cs` | CO-OP section in the game's settings menu |
 | `src/UIPatches.cs` | Button glyphs follow P1's controller only |
 | `src/DownedPatches.cs` | Makes downed players untouchable, checkpoint revive hook, P2 checkpoint triggering |
