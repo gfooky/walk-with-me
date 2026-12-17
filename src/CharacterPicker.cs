@@ -165,9 +165,17 @@ namespace TWDLocalCoop
                 EventSystem.current?.SetSelectedGameObject(_piles[0].gameObject);
         }
 
+        // Rewired map categories the game uses: 0 = gameplay, 3 = menus (UI navigation/confirm/back).
+        private const int GameplayMaps = 0;
+        private const int UIMaps = 3;
+
         private static void Freeze()
         {
             Time.timeScale = 0f;
+            // Menus enable the UI maps when they open. Our copy has no menu component, and the pause
+            // menu restores the gameplay maps when it finishes closing (after we open): keep UI maps on.
+            if (!Odaclick.TWD.Utilities.Helpers.Input.IsUniqueMapActive(UIMaps))
+                Odaclick.TWD.Utilities.Helpers.Input.SetUniqueMap(UIMaps);
             var p1 = CoopManager.P1;
             if (p1 != null && p1.Input != null)
             {
@@ -228,6 +236,7 @@ namespace TWDLocalCoop
             _onPick = null;
             _onCancel = null;
             EventSystem.current?.SetSelectedGameObject(null);
+            Odaclick.TWD.Utilities.Helpers.Input.SetUniqueMap(GameplayMaps);
             Time.timeScale = 1f;
             var p1 = CoopManager.P1;
             if (p1 != null && p1.Input != null) p1.Input.active = true;
