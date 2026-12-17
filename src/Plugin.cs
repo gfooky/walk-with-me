@@ -23,6 +23,7 @@ namespace TWDLocalCoop
         internal static ConfigEntry<float> ReviveTime;
         internal static ConfigEntry<float> ReviveRange;
         internal static ConfigEntry<float> ReviveHealthPercent;
+        internal static ConfigEntry<bool> PauseMenuJoin;
         internal static ConfigEntry<bool> FriendlyFire;
         internal static ConfigEntry<float> FriendlyFireDamage;
         internal static ConfigEntry<float> CameraP2Weight;
@@ -44,6 +45,9 @@ namespace TWDLocalCoop
             ReviveTime = Config.Bind("Gameplay", "ReviveTime", 3f, "Seconds the partner must hold Interact to revive (Revive mode).");
             ReviveRange = Config.Bind("Gameplay", "ReviveRange", 1.8f, "How close (meters) the partner must be to revive (Revive mode).");
             ReviveHealthPercent = Config.Bind("Gameplay", "ReviveHealthPercent", 0.35f, "Fraction of max health a revived player gets back (0.05 - 1).");
+            PauseMenuJoin = Config.Bind("Controls", "PauseMenuJoin", true,
+                "Shows \"Join as Player 2\" in the pause menu: pause with the second controller and confirm it there to join. " +
+                "Turn off if you always play solo.");
             FriendlyFire = Config.Bind("Gameplay", "FriendlyFire", false,
                 "If true, players can hurt each other with melee, explosions and stray bullets. Aim assist never locks on to the partner.");
             FriendlyFireDamage = Config.Bind("Gameplay", "FriendlyFireDamage", 0.5f,

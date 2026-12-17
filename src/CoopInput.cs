@@ -37,6 +37,9 @@ namespace TWDLocalCoop
         /// Gives P2 a controller. With 2+ controllers, P2 takes the last one connected;
         /// with a single controller, P2 takes it and P1 plays on keyboard/mouse.
         /// </summary>
+        /// <summary>Controller chosen in the pause menu ("Join as Player 2"); used by the next AssignJoystick.</summary>
+        internal static Joystick PreferredJoystick;
+
         internal static bool AssignJoystick(Player p2)
         {
             var joysticks = ReInput.controllers.Joysticks;
@@ -48,7 +51,10 @@ namespace TWDLocalCoop
 
             ReInput.configuration.autoAssignJoysticks = false;
 
-            var joy = joysticks[joysticks.Count - 1];
+            var joy = PreferredJoystick != null && joysticks.Contains(PreferredJoystick)
+                ? PreferredJoystick
+                : joysticks[joysticks.Count - 1];
+            PreferredJoystick = null;
             P2Joystick = joy;
 
             // Joystick map categories/layouts used by P1, to replicate on P2.

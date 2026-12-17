@@ -83,6 +83,13 @@ namespace TWDLocalCoop
 
             var rows = new List<UIGenericOptionList>
             {
+                CreateRow(menu, template, content, "Player 2 can join",
+                    "Shows \"Join as Player 2\" in the pause menu. Pause with the second controller and confirm it there to join. Turn off if you always play solo.",
+                    new[] { "Off", "On" },
+                    () => Plugin.PauseMenuJoin.Value ? 1 : 0,
+                    i => Plugin.PauseMenuJoin.Value = i == 1,
+                    description, descriptionText),
+
                 CreateRow(menu, template, content, "Downed players",
                     "When a player runs out of health while the partner is standing. Revive: the partner holds Interact next to them. " +
                     "Until checkpoint: they stay down until the next checkpoint or the end of the level. Auto respawn: they get up by themselves after a few seconds.",

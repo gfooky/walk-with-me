@@ -44,8 +44,29 @@ namespace TWDLocalCoop
 
         private static PlayerController P2 => CoopState.P2;
 
+        internal static CoopManager Instance { get; private set; }
+
+        internal bool CoopEnabled => _coopEnabled;
+
+        /// <summary>Called from the pause menu: start co-op with this controller for P2.</summary>
+        internal void Join(Joystick joy)
+        {
+            if (_coopEnabled) return;
+            CoopInput.PreferredJoystick = joy;
+            Toggle(GetP1());
+        }
+
+        /// <summary>Called from the pause menu: P2 leaves.</summary>
+        internal void Leave()
+        {
+            if (_coopEnabled) Toggle(GetP1());
+        }
+
+        internal static bool GameplayReady => IsGameplayReady(GetP1());
+
         private void Awake()
         {
+            Instance = this;
             var go = new GameObject("TWDLocalCoop_CameraTarget");
             go.transform.SetParent(transform, false);
             _cameraTarget = go.transform;
