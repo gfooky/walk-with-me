@@ -103,4 +103,5 @@ Some systems the game ties to the save are redirected for P2:
 | `src/Patches.cs` | `isActor` transpilers, P2 health outside the save, P2 game-over bypass |
 | `src/InteractionPatches.cs` | P2 interaction target selection, weapon loot, loadout flags, shared medkits |
 | `src/DownedSystem.cs` | Downed state, revive, checkpoint and auto-respawn modes, "everyone down" game over |
+| `src/UIPatches.cs` | Button glyphs follow P1's controller only |
 | `src/DownedPatches.cs` | Makes downed players untouchable, checkpoint revive hook, P2 checkpoint triggering |
