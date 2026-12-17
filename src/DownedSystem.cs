@@ -108,9 +108,7 @@ namespace TWDLocalCoop
             string who = CoopState.IsP2(pc) ? "P2" : "P1";
             switch (Plugin.DownedModeSetting.Value)
             {
-                case DownedMode.Revive: CoopManager.Notify($"{who} is down! Hold Interact next to {who} to revive."); break;
-                case DownedMode.Checkpoint: CoopManager.Notify($"{who} is down until the next checkpoint."); break;
-                default: CoopManager.Notify($"{who} is down! Back in {Plugin.RespawnDelay.Value:0}s."); break;
+                default: CoopManager.Notify($"{who} is down!", pc); break;
             }
 
             Host.StartCoroutine(DownSequence(pc));
@@ -177,7 +175,7 @@ namespace TWDLocalCoop
             Clear(pc, resumeFsm: false);
             Host.StartCoroutine(GetUpSequence(pc));
 
-            CoopManager.Notify($"{(CoopState.IsP2(pc) ? "P2" : "P1")} is back up!");
+            CoopManager.Notify($"{(CoopState.IsP2(pc) ? "P2" : "P1")} is back up!", pc);
         }
 
         internal static void ReviveAll(PlayerController near)

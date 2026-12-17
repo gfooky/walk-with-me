@@ -176,6 +176,7 @@ namespace TWDLocalCoop
         private void LateUpdate()
         {
             P2Hud.Tick(_coopEnabled ? P2 : null);
+            GameHud.Tick(_coopEnabled, P2);
             var cam = TryService<MultiCameraService>();
             if (cam == null) return;
             var p1 = GetP1();
@@ -420,9 +421,11 @@ namespace TWDLocalCoop
         // Simple HUD (IMGUI)
         // ------------------------------------------------------------------
 
-        internal static void Notify(string msg)
+        internal static void Notify(string msg, PlayerController at = null)
         {
             Plugin.Log.LogInfo(msg);
+            // Game-style floating text over the player it is about; overlay only as a fallback.
+            if (GameHud.ShowMessage(msg, at ?? P2 ?? GetP1())) return;
             _status = msg;
             _statusUntil = Time.unscaledTime + 4f;
         }
@@ -438,8 +441,7 @@ namespace TWDLocalCoop
             if (Time.unscaledTime < _statusUntil)
                 GUI.Box(new Rect((Screen.width - 520) / 2f, 20f, 520, 34), _status, _style);
 
-            DrawP2InteractionPrompt();
-            DrawDownedPlayers();
+            // P2's interaction hint and downed prompts are drawn by GameHud with the game's HUD.
         }
 
         private GUIStyle _downedStyle;

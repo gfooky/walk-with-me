@@ -62,7 +62,7 @@ The main options are also in the game's own **Settings** menu, in a **CO-OP** se
 - Menus opened by P2, such as the number lock, are controlled by P1's controller.
 - P2's equipment is not saved and resets to the character's default loadout on every level and respawn.
 - While P1 is downed, P1's pause button doesn't work (P2 can still pause).
-- Some P2 prompts (downed, revive, interaction hints) are still simple placeholder overlays.
+- P2 prompts use the game's own HUD pieces (interaction icon, progress ring, floating text).
 
 ## Building from source
 
