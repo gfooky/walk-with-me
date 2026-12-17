@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>TWDLocalCoop</AssemblyName>
+    <RootNamespace>TWDLocalCoop</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <!--
+    Game install folder. Set it in one of these ways (first one wins):
+      1. dotnet build -p:GameDir="C:\path\to\game"
+      2. GameDir.props at the repo root (copy GameDir.props.example; it is git-ignored)
+      3. the TWD_GAME_DIR environment variable
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)..\GameDir.props" Condition="'$(GameDir)' == '' And Exists('$(MSBuildThisFileDirectory)..\GameDir.props')" />
+
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">$(TWD_GAME_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' != '' And !HasTrailingSlash('$(GameDir)')">$(GameDir)\</GameDir>
+    <Managed>$(GameDir)TWD_Data\Managed\</Managed>
+    <BepCore>$(GameDir)BepInEx\core\</BepCore>
+  </PropertyGroup>
+
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GameDir)' == ''" Text="Game folder not set. Copy GameDir.props.example to GameDir.props and point it at your game install (see README)." />
+    <Error Condition="!Exists('$(Managed)Assembly-CSharp.dll')" Text="Assembly-CSharp.dll not found in '$(Managed)'. Check GameDir." />
+    <Error Condition="!Exists('$(BepCore)BepInEx.dll')" Text="BepInEx not found in '$(BepCore)'. Install BepInEx 5 into the game folder first." />
+  </Target>
+
+  <ItemGroup>
+    <Reference Include="BepInEx"><HintPath>$(BepCore)BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(BepCore)0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>$(Managed)Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Rewired_Core"><HintPath>$(Managed)Rewired_Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="NodeCanvas"><HintPath>$(Managed)NodeCanvas.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ParadoxNotion"><HintPath>$(Managed)ParadoxNotion.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UniTask"><HintPath>$(Managed)UniTask.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Cinemachine"><HintPath>$(Managed)Unity.Cinemachine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(Managed)UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(Managed)UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(Managed)UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(Managed)UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(Managed)UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(Managed)UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- Copies the built plugin into BepInEx/plugins -->
+  <Target Name="DeployPlugin" AfterTargets="Build">
+    <MakeDir Directories="$(GameDir)BepInEx\plugins\TWDLocalCoop" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)BepInEx\plugins\TWDLocalCoop" />
+  </Target>
+
+</Project>

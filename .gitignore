@@ -1,0 +1,19 @@
+# Build output
+bin/
+obj/
+*.user
+
+# Local machine config
+GameDir.props
+
+# Never commit game files or decompiled game code
+decompiled/
+*.dll
+*.pdb
+
+# Editors / OS
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,371 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using Odaclick.TWD.Agents.Components.Stats;
+using Odaclick.TWD.Agents.Players;
+using Odaclick.TWD.Agents.Players.Components;
+using Odaclick.TWD.Cameras;
+using Odaclick.TWD.InGameSequences;
+using Odaclick.TWD.Services;
+using Odaclick.TWD.Services.Camera;
+using Odaclick.TWD.Services.CharacterSelection;
+using Odaclick.TWD.Services.SceneNames;
+using Rewired;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UInput = UnityEngine.Input;
+using PlayerController = Odaclick.TWD.Agents.Players.PlayerController;
+
+namespace TWDLocalCoop
+{
+    /// <summary>Drives the Player 2 lifecycle: spawn, camera, leash, death and HUD.</summary>
+    internal class CoopManager : MonoBehaviour
+    {
+        private static readonly AccessTools.FieldRef<PlayerInput, Player> InputPlayer =
+            AccessTools.FieldRefAccess<PlayerInput, Player>("_player");
+        private static readonly AccessTools.FieldRef<PlayerInput, List<InputBufferSystem>> InputBuffer =
+            AccessTools.FieldRefAccess<PlayerInput, List<InputBufferSystem>>("_inputBuffer");
+        private static readonly AccessTools.FieldRef<MultiCameraService, Transform> CameraTarget =
+            AccessTools.FieldRefAccess<MultiCameraService, Transform>("_target");
+
+        private bool _coopEnabled;
+        private bool _busy;
+        private bool _p2WasInIgs;
+        private bool _diagnosticsLogged;
+        private float _respawnAt = -1f;
+        private PlayableCharacter _p2Character = PlayableCharacter.NONE;
+        private Player _p2Rewired;
+        private Transform _cameraTarget;
+        private string _status = "";
+        private float _statusUntil;
+
+        private static PlayerController P2 => CoopState.P2;
+
+        private void Awake()
+        {
+            var go = new GameObject("TWDLocalCoop_CameraTarget");
+            go.transform.SetParent(transform, false);
+            _cameraTarget = go.transform;
+        }
+
+        // ------------------------------------------------------------------
+        // Safe access to game services (they may not exist in the main menu)
+        // ------------------------------------------------------------------
+
+        private static T TryService<T>() where T : BaseService
+        {
+            try { return ServiceLocator.Get<T>(); } catch { return null; }
+        }
+
+        private static PlayerController GetP1()
+        {
+            var pc = TryService<CharacterSelectionService>()?.PlayerObject;
+            return pc != null ? pc : null; // treat destroyed Unity objects as null
+        }
+
+        private static bool IsGameplayReady(PlayerController p1)
+        {
+            if (p1 == null || p1.Stats == null || !p1.Stats.IsAlive) return false;
+            if (!CameraStartingPointSnap.IS_SNAP_READY) return false;
+            var scenes = TryService<SceneManagerService>();
+            if (scenes != null && (scenes.IsLoadingScene || scenes.IsCompletingLevel)) return false;
+            return true;
+        }
+
+        // ------------------------------------------------------------------
+        // Main loop
+        // ------------------------------------------------------------------
+
+        private void Update()
+        {
+            var p1 = GetP1();
+
+            if (!_diagnosticsLogged && p1 != null && ReInput.isReady)
+            {
+                _diagnosticsLogged = true;
+                CoopInput.LogDiagnostics();
+            }
+
+            if (UInput.GetKeyDown(Plugin.ToggleKey.Value)) Toggle(p1);
+            if (UInput.GetKeyDown(Plugin.CycleCharacterKey.Value) && _coopEnabled) CycleCharacter(p1);
+
+            if (!_coopEnabled || _busy) return;
+
+            bool p2Alive = P2 != null;
+            bool igs = InGameSequence.IGS_PLAYING;
+
+            // P2 is gone (scene change) or died and the respawn delay has elapsed.
+            if (!p2Alive && IsGameplayReady(p1) && !igs && Time.time >= _respawnAt)
+            {
+                StartCoroutine(SpawnP2(p1));
+                return;
+            }
+            if (!p2Alive) return;
+
+            // Cutscenes: freeze P2 and bring it back next to P1 when they end.
+            if (igs != _p2WasInIgs)
+            {
+                _p2WasInIgs = igs;
+                P2.Input.active = !igs;
+                if (igs) P2.Input.ClearInputs();
+                else if (p1 != null) TeleportNear(P2, p1);
+            }
+
+            if (P2.Stats.IsDead)
+            {
+                StartCoroutine(HandleP2Death());
+                return;
+            }
+
+            // Leash: P2 can't wander too far (the camera is shared).
+            if (!igs && p1 != null && Vector3.Distance(p1.transform.position, P2.transform.position) > Plugin.LeashDistance.Value)
+                TeleportNear(P2, p1);
+        }
+
+        private void LateUpdate()
+        {
+            var cam = TryService<MultiCameraService>();
+            if (cam == null) return;
+            var p1 = GetP1();
+            if (p1 == null || p1.CustomCameraTarget == null) return;
+
+            var p1Target = p1.CustomCameraTarget.transform;
+            bool useShared = _coopEnabled && P2 != null && !InGameSequence.IGS_PLAYING;
+
+            if (useShared)
+            {
+                _cameraTarget.position = Vector3.Lerp(p1Target.position, P2.transform.position, Plugin.CameraP2Weight.Value);
+                _cameraTarget.rotation = p1Target.rotation;
+                if (CameraTarget(cam) != _cameraTarget)
+                {
+                    cam.SetNewTarget(_cameraTarget);
+                    cam.SetTargetForAllCameras();
+                }
+            }
+            else if (CameraTarget(cam) == _cameraTarget)
+            {
+                cam.SetNewTarget(p1Target);
+                cam.SetTargetForAllCameras();
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Join / leave / switch character
+        // ------------------------------------------------------------------
+
+        private void Toggle(PlayerController p1)
+        {
+            if (_busy) return;
+            if (_coopEnabled)
+            {
+                _coopEnabled = false;
+                DespawnP2();
+                CoopInput.ReleaseJoystick(_p2Rewired);
+                _p2Rewired = null;
+                Notify("P2 left.");
+                return;
+            }
+
+            if (!IsGameplayReady(p1)) { Notify("Start a level before calling P2."); return; }
+            _coopEnabled = true;
+            _respawnAt = -1f;
+            StartCoroutine(SpawnP2(p1));
+        }
+
+        private void CycleCharacter(PlayerController p1)
+        {
+            if (_busy || p1 == null) return;
+            _p2Character = NextCharacter(_p2Character, p1.character);
+            DespawnP2();
+            _respawnAt = -1f; // Update respawns P2 next frame with the new character
+        }
+
+        private static readonly PlayableCharacter[] AllCharacters =
+            Enum.GetValues(typeof(PlayableCharacter)).Cast<PlayableCharacter>().Where(c => c != PlayableCharacter.NONE).ToArray();
+
+        private static PlayableCharacter NextCharacter(PlayableCharacter current, PlayableCharacter p1Character)
+        {
+            var css = TryService<CharacterSelectionService>();
+            int start = Array.IndexOf(AllCharacters, current);
+            for (int i = 1; i <= AllCharacters.Length; i++)
+            {
+                var c = AllCharacters[(start + i + AllCharacters.Length) % AllCharacters.Length];
+                if (c == p1Character) continue;
+                if (css?.playableCharacters?.GetPlayer(c) != null) return c;
+            }
+            return p1Character;
+        }
+
+        // ------------------------------------------------------------------
+        // Spawn
+        // ------------------------------------------------------------------
+
+        private IEnumerator SpawnP2(PlayerController p1)
+        {
+            _busy = true;
+            try
+            {
+                var css = TryService<CharacterSelectionService>();
+                if (css == null || p1 == null) yield break;
+
+                if (_p2Character == PlayableCharacter.NONE || _p2Character == p1.character)
+                    _p2Character = NextCharacter(_p2Character, p1.character);
+
+                var prefab = css.playableCharacters.GetPlayer(_p2Character);
+                if (prefab == null) { Notify($"Prefab for {_p2Character} not found."); _coopEnabled = false; yield break; }
+
+                if (_p2Rewired == null)
+                {
+                    _p2Rewired = CoopInput.GetP2Player();
+                    if (!CoopInput.AssignJoystick(_p2Rewired))
+                    {
+                        Notify("Connect a controller for P2.");
+                        _p2Rewired = null;
+                        _coopEnabled = false;
+                        yield break;
+                    }
+                }
+
+                Vector3 pos = SpawnPositionNear(p1);
+
+                // Instantiate under an inactive parent so we can flag it as an actor BEFORE Awake runs.
+                var holder = new GameObject("TWDLocalCoop_SpawnHolder");
+                holder.SetActive(false);
+                var p2 = Instantiate(prefab, pos, p1.transform.rotation, holder.transform);
+                p2.name = $"CoopP2_{_p2Character}";
+                p2.isActor = true;
+                InputPlayer(p2.Input) = _p2Rewired;
+                CoopState.P2 = p2;
+
+                if (p1.transform.parent != null) p2.transform.SetParent(p1.transform.parent, true);
+                else
+                {
+                    p2.transform.SetParent(null, true);
+                    SceneManager.MoveGameObjectToScene(p2.gameObject, p1.gameObject.scene);
+                }
+                Destroy(holder);
+
+                // Wait for Awake/Start and the components' Initialize calls.
+                yield return null;
+                yield return null;
+                if (p2 == null) yield break;
+
+                // PlayerInput.OnEnable ran before Initialize (no _MainController yet):
+                // toggle it so the actions get registered, now with the isActor patch in place.
+                InputBuffer(p2.Input)?.Clear();
+                p2.Input.enabled = false;
+                p2.Input.enabled = true;
+                p2.Input.active = !InGameSequence.IGS_PLAYING;
+                _p2WasInIgs = InGameSequence.IGS_PLAYING;
+
+                // Full health, independent from the save file.
+                var stats = p2.PlayerStats;
+                PlayerStats_HealthGet.CurrentHealth(stats) = stats.baseStats.TotalHealth;
+                stats.OnHealthPercentageChanged?.Invoke(stats.HealthRatio);
+
+                p2.Movement.TryTeleportToPosition(pos);
+
+                Plugin.Log.LogInfo($"P2 spawned as {_p2Character} (health {stats.CurrentHealthDataSource}/{stats.baseStats.TotalHealth}, faction {p2.faction}).");
+                Notify($"P2 joined as {_p2Character}.");
+            }
+            finally
+            {
+                _busy = false;
+            }
+        }
+
+        private static Vector3 SpawnPositionNear(PlayerController p1)
+        {
+            var t = p1.transform;
+            return t.position - t.forward * 1.2f + t.right * 1.2f;
+        }
+
+        private static void TeleportNear(PlayerController p2, PlayerController p1)
+        {
+            var pos = SpawnPositionNear(p1);
+            if (!p2.Movement.TryTeleportToPosition(pos))
+                p2.Movement.TryTeleportToPosition(p1.transform.position);
+        }
+
+        private void DespawnP2()
+        {
+            if (P2 != null) Destroy(P2.gameObject);
+            CoopState.P2 = null;
+        }
+
+        private IEnumerator HandleP2Death()
+        {
+            _busy = true;
+            Notify($"P2 is down! Back in {Plugin.RespawnDelay.Value:0}s.");
+            yield return new WaitForSeconds(3f);
+            DespawnP2();
+            _respawnAt = Time.time + Mathf.Max(0f, Plugin.RespawnDelay.Value - 3f);
+            _busy = false;
+        }
+
+        // ------------------------------------------------------------------
+        // Simple HUD (IMGUI)
+        // ------------------------------------------------------------------
+
+        private void Notify(string msg)
+        {
+            Plugin.Log.LogInfo(msg);
+            _status = msg;
+            _statusUntil = Time.unscaledTime + 4f;
+        }
+
+        private GUIStyle _style;
+
+        private void OnGUI()
+        {
+            if (!Plugin.ShowHud.Value) return;
+            if (_style == null)
+                _style = new GUIStyle(GUI.skin.box) { fontSize = 18, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(12, 12, 6, 6) };
+
+            float y = 20f;
+            if (_coopEnabled && P2 != null && P2.Stats != null)
+            {
+                var s = P2.PlayerStats;
+                float hp = s.CurrentHealthDataSource, max = s.baseStats.TotalHealth;
+                GUI.Box(new Rect(Screen.width - 340, y, 320, 34), $"P2 {_p2Character}   HP {hp:0}/{max:0}", _style);
+                var bar = new Rect(Screen.width - 340, y + 36, 320 * Mathf.Clamp01(hp / Mathf.Max(1f, max)), 8);
+                GUI.DrawTexture(bar, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.8f, 0.15f, 0.15f), 0, 0);
+                y += 52f;
+            }
+            if (Time.unscaledTime < _statusUntil)
+                GUI.Box(new Rect(Screen.width - 340, y, 320, 34), _status, _style);
+
+            DrawP2InteractionPrompt();
+        }
+
+        private GUIStyle _promptStyle;
+
+        /// <summary>Prompt above P2's head when there is something to interact with.</summary>
+        private void DrawP2InteractionPrompt()
+        {
+            if (!_coopEnabled || P2 == null || P2.Interaction == null || InGameSequence.IGS_PLAYING) return;
+            var target = P2.Interaction.selectedInteractable;
+            if (target == null || (target as UnityEngine.Object) == null) return;
+
+            var cam = Camera.main;
+            if (cam == null) return;
+            Vector3 sp = cam.WorldToScreenPoint(P2.transform.position + Vector3.up * 2.3f);
+            if (sp.z <= 0f) return;
+
+            string verb;
+            switch (P2.Interaction.GetInteractableType(target))
+            {
+                case InteractionType.PICK: verb = "pick up"; break;
+                case InteractionType.SEARCH: verb = "search"; break;
+                default: verb = "use"; break;
+            }
+
+            if (_promptStyle == null)
+                _promptStyle = new GUIStyle(GUI.skin.box) { fontSize = 16, alignment = TextAnchor.MiddleCenter };
+            var rect = new Rect(sp.x - 70f, Screen.height - sp.y - 16f, 140f, 30f);
+            GUI.Box(rect, $"P2: {verb}", _promptStyle);
+        }
+    }
+}

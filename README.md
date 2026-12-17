@@ -1,0 +1,97 @@
+# TWD Local Coop
+
+A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* (PC). A second player joins on the same PC with their own controller and character.
+
+> **Status:** early prototype (v0.2). Expect bugs.
+> Unofficial fan mod. It is not affiliated with or endorsed by Odaclick, Trailmark Games, Skybound or AMC.
+
+## Features
+
+- **Drop-in Player 2.** Press **F8** during a level to spawn P2 next to P1. Press F8 again to remove P2.
+- **Character choice.** P2 plays Rick, Michonne, Daryl or Negan, never the same character as P1. Press **F9** to cycle through them.
+- **Real combat.** Enemies see, hear and attack P2. P2 takes damage, rolls, uses melee and shoots.
+- **Interaction and loot.** P2 opens doors, searches containers and picks up items. A "P2: pick up / search / use" prompt shows above P2's head.
+  - **Weapons** (ranged and melee) go to P2's own inventory.
+  - **Medkits** are a shared pool. The game keeps a single counter in the save, and either player can pick them up or use them.
+  - **Keys, lore, knowledge and progression items** go to the save and count for both players.
+- **Separate health.** P2 has their own health, and nothing about P2 is written to your save file.
+- **Shared camera.** The camera follows the midpoint between both players. If P2 wanders too far, P2 is teleported back next to P1.
+- **Respawn instead of game over.** When P2 dies, P2 comes back after a few seconds.
+- **Cutscenes and level changes.** P2 is frozen during cutscenes and re-spawned automatically on level change.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| **F8** | Spawn or remove Player 2 |
+| **F9** | Cycle P2's character |
+
+**Controllers:**
+- With **two controllers**, P2 gets the last one connected.
+- With **one controller**, P2 gets it and P1 plays on keyboard and mouse.
+
+## Installation
+
+1. Install [BepInEx 5](https://github.com/BepInEx/BepInEx/releases) (`BepInEx_win_x64_5.4.23.x.zip`). Extract it into the game folder, next to `TWD.exe`.
+2. Run the game once and close it. This lets BepInEx create its folders.
+3. Copy `TWDLocalCoop.dll` to `<game>/BepInEx/plugins/TWDLocalCoop/`.
+
+## Configuration
+
+`<game>/BepInEx/config/twd.localcoop.cfg` is created on first run. It holds:
+- the key bindings
+- the leash distance
+- the P2 respawn delay
+- the camera weight
+- the HUD toggle
+
+## Known limitations
+
+- Only P1 can pause the game and open the inventory menu.
+- Menus opened by P2, such as the number lock, are controlled by P1's controller.
+- P2's equipment is not saved and resets to the character's default loadout on every level and respawn.
+- P1 dying still triggers the normal game over, even if P2 is alive.
+- The HUD for P2 is a simple placeholder overlay.
+
+## Building from source
+
+Requirements:
+- the [.NET SDK](https://dotnet.microsoft.com/download) (6 or newer)
+- a copy of the game with BepInEx 5 installed
+
+1. Copy `GameDir.props.example` to `GameDir.props` and set your game install folder. You can set the `TWD_GAME_DIR` environment variable instead.
+2. Build:
+   ```powershell
+   dotnet build src -c Release
+   ```
+
+The build references the game's own assemblies from your install and copies the plugin into `<game>/BepInEx/plugins/TWDLocalCoop/`. No game files are included in this repository.
+
+## Troubleshooting
+
+When something breaks, open an issue and attach both logs:
+- `<game>/BepInEx/LogOutput.log`: patches applied, the Rewired controller diagnostics, and P2 spawns.
+- `%USERPROFILE%\AppData\LocalLow\Odaclick\TWD\Player.log`: Unity exceptions.
+
+## How it works
+
+The game is built in Unity (Mono), so the mod is a BepInEx plugin that uses Harmony patches.
+
+P2 is spawned from the character prefab in the game's "actor" mode, the mode the game uses for characters in cutscenes. Actor mode already keeps a character out of the save, the HUD and the camera. The mod then re-enables what actor mode turns off and P2 needs:
+- input
+- taking damage
+- being detected by enemies
+- interaction
+
+Some systems the game ties to the save are redirected for P2:
+- health
+- weapon loot
+- loadout flags
+
+| File | Purpose |
+|---|---|
+| `src/Plugin.cs` | Entry point and config |
+| `src/CoopManager.cs` | P2 spawn, shared camera, leash, death, cutscenes, HUD |
+| `src/CoopInput.cs` | Assigns a Rewired controller to P2 |
+| `src/Patches.cs` | `isActor` transpilers, P2 health outside the save, P2 game-over bypass |
+| `src/InteractionPatches.cs` | P2 interaction target selection, weapon loot, loadout flags, shared medkits |
