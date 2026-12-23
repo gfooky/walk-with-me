@@ -167,10 +167,29 @@ namespace TWDLocalCoop
 
             Downed.Tick();
 
-            // Leash: P2 can't wander too far (the camera is shared). Disabled while someone is
-            // down, so the standing player can reach a checkpoint or fight on their own.
-            if (!igs && !Downed.AnyDowned && p1 != null && Vector3.Distance(p1.transform.position, P2.transform.position) > Plugin.LeashDistance.Value)
+            // Leash: the shared camera opens up when the players separate (SharedZoom), so P2 is only
+            // brought back when too far away AND the camera can no longer show both. Disabled while
+            // someone is down, so the standing player can reach a checkpoint or fight on their own.
+            bool lost = !igs && !Downed.AnyDowned && p1 != null
+                && Vector3.Distance(p1.transform.position, P2.transform.position) > Plugin.LeashDistance.Value
+                && !(IsOnScreen(p1) && IsOnScreen(P2));
+            _lostFor = lost ? _lostFor + Time.deltaTime : 0f;
+            if (_lostFor > LostGrace)
+            {
+                _lostFor = 0f;
                 TeleportNear(P2, p1);
+            }
+        }
+
+        private const float LostGrace = 1f;
+        private float _lostFor;
+
+        private static bool IsOnScreen(PlayerController pc)
+        {
+            var cam = Camera.main;
+            if (cam == null) return true;
+            var v = cam.WorldToViewportPoint(pc.transform.position + Vector3.up);
+            return v.z > 0f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f;
         }
 
         private void LateUpdate()
@@ -187,6 +206,7 @@ namespace TWDLocalCoop
 
             if (useShared)
             {
+                SharedZoom.Attach(cam.currentCamera != null ? cam.currentCamera : SharedZoom.ActiveCamera());
                 // Follow whoever is standing; the midpoint when both are.
                 float weight = Plugin.CameraP2Weight.Value;
                 if (Downed.IsDowned(p1) && !Downed.IsDowned(P2)) weight = 1f;

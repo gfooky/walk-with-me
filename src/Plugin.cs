@@ -25,13 +25,14 @@ namespace TWDLocalCoop
         internal static ConfigEntry<bool> FriendlyFire;
         internal static ConfigEntry<float> FriendlyFireDamage;
         internal static ConfigEntry<float> CameraP2Weight;
+        internal static ConfigEntry<float> CameraMaxZoom;
         internal static ConfigEntry<bool> ShowHud;
 
         private void Awake()
         {
             Log = Logger;
 
-            LeashDistance = Config.Bind("Gameplay", "LeashDistance", 16f, "If P2 gets farther than this from P1 (meters), P2 is teleported next to P1.");
+            LeashDistance = Config.Bind("Gameplay", "LeashDistance", 16f, "If P2 gets farther than this from P1 (meters) and the camera can no longer show both players, P2 is teleported next to P1.");
             DownedModeSetting = Config.Bind("Gameplay", "DownedMode", DownedMode.Revive,
                 "What happens when a player runs out of health while the other one is still standing. " +
                 "Revive: the partner holds Interact next to them to get them back up. " +
@@ -50,6 +51,7 @@ namespace TWDLocalCoop
                 "Damage multiplier for hits between players when FriendlyFire is on (1 = full damage).");
             RespawnDelay = Config.Bind("Gameplay", "RespawnDelay", 8f, "Seconds until a downed player gets back up (AutoRespawn mode).");
             CameraP2Weight = Config.Bind("Camera", "P2Weight", 0.5f, "0 = camera follows P1 only, 0.5 = midpoint between both players.");
+            CameraMaxZoom = Config.Bind("Camera", "MaxZoomOut", 1.6f, "How much the camera can open up to keep both players on screen (1 = never, 1.6 = shows up to 60% more).");
             ShowHud = Config.Bind("HUD", "ShowP2Hud", true, "Shows Player 2's HUD (health, medkits, weapons and ammo), next to P1's.");
 
             Patches.Apply(new Harmony(Guid));
