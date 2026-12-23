@@ -196,6 +196,7 @@ namespace TWDLocalCoop
         {
             P2Hud.Tick(_coopEnabled ? P2 : null);
             GameHud.Tick(_coopEnabled, P2);
+            P2FindPlayer.Tick(_coopEnabled ? P2 : null);
             var cam = TryService<MultiCameraService>();
             if (cam == null) return;
             var p1 = GetP1();

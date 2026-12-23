@@ -16,6 +16,7 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
   - **Keys, lore, knowledge and progression items** go to the save and count for both players.
 - **Separate health.** P2 has their own health, and nothing about P2 is written to your save file.
 - **Shared camera.** The camera follows the midpoint between both players. It opens up when they separate, to keep both on screen. If they still get too far apart to fit, P2 is teleported back next to P1.
+- **Find yourself.** The game's "find player" arrow (R3) works for P2 too, pointing at P2's own character.
 - **Downed, not dead.** A player who runs out of health falls down instead of dying, as long as the partner is still standing. It's game over only when both players are down. What happens next depends on the `DownedMode` setting:
   - **Revive** (default): the partner holds **Interact** next to the downed player for 3 seconds.
   - **Checkpoint**: the downed player stays out until the next checkpoint or the end of the level. Either player can trigger checkpoints.
@@ -104,6 +105,7 @@ Some systems the game ties to the save are redirected for P2:
 | `src/Plugin.cs` | Entry point and config |
 | `src/CoopManager.cs` | P2 spawn, shared camera, leash, death, cutscenes, pause, on-screen messages |
 | `src/SharedZoom.cs` | Opens the camera up when the players separate |
+| `src/P2FindPlayer.cs` | The game's "find player" arrow (R3) for P2 |
 | `src/P2Hud.cs` | P2's HUD: copies of the game's health and weapons HUD, stacked next to P1's |
 | `src/CoopInput.cs` | Assigns a Rewired controller to P2 |
 | `src/Patches.cs` | `isActor` transpilers, P2 health outside the save, P2 game-over bypass |
