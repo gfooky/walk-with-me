@@ -133,9 +133,12 @@ namespace TWDLocalCoop
             }
 
 
+            P2NumberLock.Tick();
+
             if (!_coopEnabled || _busy) return;
 
             HandlePause(p1);
+            P2Dialogue.Tick(TryService<Odaclick.TWD.Services.UI.UIService>(), _p2Rewired);
 
             bool p2Alive = P2 != null;
             bool igs = InGameSequence.IGS_PLAYING;
@@ -381,6 +384,15 @@ namespace TWDLocalCoop
                 open = true;
             }
 
+            // A downed P1's own logic is frozen, pause button included: do it here.
+            if (!open && _lentJoystick == null && Downed.IsDowned(p1)
+                && !InGameSequence.IGS_PLAYING && !CharacterPicker.IsOpen && menu.AllowInput && IsGameplayReady(p1)
+                && CoopInput.P1.GetButtonDown(PauseAction))
+            {
+                menu.gameObject.SetActive(true);
+                open = true;
+            }
+
             // The menu only listens to Rewired player 0: lend it P2's controller while it is open.
             if (open && _lentJoystick == null && CoopInput.P2Joystick != null) LendJoystick();
             else if (!open && _lentJoystick != null) ReturnJoystick();
@@ -407,6 +419,12 @@ namespace TWDLocalCoop
         {
             var joy = _lentJoystick;
             _lentJoystick = null;
+            GiveBackJoystick(joy);
+        }
+
+        /// <summary>Returns P2's controller after it was lent to Rewired player 0 for a menu.</summary>
+        internal void GiveBackJoystick(Joystick joy)
+        {
             if (!_coopEnabled || _p2Rewired == null || joy == null || !ReInput.controllers.Joysticks.Contains(joy)) return;
             CoopInput.PreferredJoystick = joy;
             CoopInput.AssignJoystick(_p2Rewired);
