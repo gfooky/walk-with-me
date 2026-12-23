@@ -335,6 +335,8 @@ namespace TWDLocalCoop
                 PlayerStats_HealthGet.CurrentHealth(stats) = stats.baseStats.TotalHealth;
                 stats.OnHealthPercentageChanged?.Invoke(stats.HealthRatio);
 
+                P2Gear.Restore(p2);
+
                 p2.Movement.TryTeleportToPosition(pos);
                 if (p2.PlayerSkin != null) p2.PlayerSkin.ReplaceSkin(_p2Skin);
 
@@ -422,6 +424,7 @@ namespace TWDLocalCoop
         {
             if (P2 != null)
             {
+                P2Gear.Carry(P2);
                 Downed.Forget(P2);
                 Destroy(P2.gameObject);
             }

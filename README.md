@@ -15,6 +15,7 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
   - **Medkits** are a shared pool. The game keeps a single counter in the save, and either player can pick them up or use them.
   - **Keys, lore, knowledge and progression items** go to the save and count for both players.
 - **Separate health.** P2 has their own health, and nothing about P2 is written to your save file.
+- **Gear that lasts.** P2 keeps weapons and ammo across areas and checkpoints of a mission, and starts each mission with the default loadout, just like P1. They are stored in the mod's own file (`BepInEx/config/twd.localcoop.p2gear.slot<N>.txt`).
 - **Shared camera.** The camera follows the midpoint between both players. It opens up when they separate, to keep both on screen. If they still get too far apart to fit, P2 is teleported back next to P1.
 - **Find yourself.** The game's "find player" arrow (R3) works for P2 too, pointing at P2's own character.
 - **Downed, not dead.** A player who runs out of health falls down instead of dying, as long as the partner is still standing. It's game over only when both players are down. What happens next depends on the `DownedMode` setting:
@@ -61,7 +62,6 @@ The main options are also in the game's own **Settings** menu, in a **CO-OP** se
 
 - Only P1 can open the inventory menu.
 - Menus opened by P2, such as the number lock, are controlled by P1's controller.
-- P2's equipment is not saved and resets to the character's default loadout on every level and respawn.
 - While P1 is downed, P1's pause button doesn't work (P2 can still pause).
 - P2 prompts use the game's own HUD pieces (interaction icon, progress ring, floating text).
 
@@ -104,6 +104,7 @@ Some systems the game ties to the save are redirected for P2:
 |---|---|
 | `src/Plugin.cs` | Entry point and config |
 | `src/CoopManager.cs` | P2 spawn, shared camera, leash, death, cutscenes, pause, on-screen messages |
+| `src/P2Gear.cs` | Keeps P2's weapons across areas and checkpoints |
 | `src/SharedZoom.cs` | Opens the camera up when the players separate |
 | `src/P2FindPlayer.cs` | The game's "find player" arrow (R3) for P2 |
 | `src/P2Hud.cs` | P2's HUD: copies of the game's health and weapons HUD, stacked next to P1's |
