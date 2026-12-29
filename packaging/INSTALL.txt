@@ -1,0 +1,22 @@
+TWD Local Coop - local co-op for The Walking Dead: Streets of Survival
+======================================================================
+
+INSTALL
+1. Close the game.
+2. Open the game folder (the one with TWD.exe).
+   On Steam: right-click the game > Manage > Browse local files.
+3. Extract everything from this zip into that folder.
+4. Start the game.
+
+If you already use BepInEx 5, download the "plugin only" zip instead.
+
+PLAY
+Start a level, pause, and pick "Add Player 2". Press any button on Player 2's
+controller, then choose a character. One controller is enough: the other
+player can use keyboard and mouse.
+Options: Settings > CO-OP.
+
+UNINSTALL
+Delete BepInEx\plugins\TWDLocalCoop. To remove BepInEx too, delete the BepInEx
+folder, winhttp.dll, doorstop_config.ini and .doorstop_version.
+Your save is not modified by the mod.

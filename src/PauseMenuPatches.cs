@@ -19,11 +19,10 @@ using Object = UnityEngine.Object;
 namespace TWDLocalCoop
 {
     /// <summary>
-    /// Adds "Join as Player 2" / "Leave co-op" to the game's pause menu. Pressing Start on a
-    /// controller already pauses the game, so joining is an explicit choice there: whoever
-    /// switches from keyboard to controller while playing solo just resumes and nothing happens.
-    /// The controller that confirms "Join as Player 2" becomes P2's, then P2 picks a character
-    /// on the character selection screen (CharacterPicker).
+    /// Adds "Add Player 2" / "Remove Player 2" to the game's pause menu. It is an explicit choice:
+    /// whoever switches from keyboard to controller while playing solo never adds P2 by accident.
+    /// Anyone can pick it: the next screen asks for a button press on P2's controller (JoinPrompt),
+    /// then P2 picks a character on the character selection screen (CharacterPicker).
     /// </summary>
     [HarmonyPatch(typeof(UIMenuGamePause), "OnEnable")]
     internal static class PauseMenu_CoopButton
@@ -56,9 +55,9 @@ namespace TWDLocalCoop
 
                 var manager = CoopManager.Instance;
                 bool coop = manager != null && manager.CoopEnabled;
-                bool canJoin = Plugin.PauseMenuJoin.Value && CoopManager.GameplayReady && ReInput.isReady && ReInput.controllers.joystickCount > 0;
+                bool canJoin = Plugin.PauseMenuJoin.Value && CoopManager.GameplayReady && ReInput.isReady;
                 _row.SetActive(coop || canJoin);
-                if (_label != null) _label.text = coop ? "Leave co-op" : "Join as Player 2";
+                if (_label != null) _label.text = coop ? "Remove Player 2" : "Add Player 2";
             }
             catch (System.Exception e)
             {
@@ -114,16 +113,30 @@ namespace TWDLocalCoop
                 return;
             }
 
-            // The controller that pressed confirm becomes P2's.
-            var last = ReInput.players.GetPlayer(0).controllers.GetLastActiveController();
-            if (!(last is Joystick joy))
+            if (CharacterPicker.UnlockedCharacters().Count == 0)
             {
-                CoopManager.Notify("Confirm with the controller that Player 2 will use.");
+                CoopManager.Notify("No other character is unlocked yet.");
                 return;
             }
-            // Close the pause menu and open P2's character selection (the game stays frozen).
+
+            // Close the pause menu, ask for P2's controller, then P2 picks a character (the game stays frozen).
             Close.Invoke(menu, null);
-            CharacterPicker.Open((character, skin) => manager.Join(joy, character, skin), null);
+            JoinPrompt.Open(_label, joy => PickCharacter(manager, joy));
+        }
+
+        private static void PickCharacter(CoopManager manager, Joystick joy)
+        {
+            // Menus only listen to player 0, and a second controller may not be assigned to it.
+            var p1 = ReInput.players.GetPlayer(0);
+            bool borrowed = !p1.controllers.ContainsController(joy);
+            if (borrowed) p1.controllers.AddController(joy, true);
+            void GiveUp() { if (borrowed) p1.controllers.RemoveController(joy); }
+
+            if (!CharacterPicker.Open((character, skin) => manager.Join(joy, character, skin), GiveUp))
+            {
+                GiveUp();
+                CharacterPicker.Unfreeze();
+            }
         }
 
         private static Transform CommonParent(Transform a, Transform b)

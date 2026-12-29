@@ -2,15 +2,14 @@
 
 A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* (PC). A second player joins on the same PC with their own controller and character.
 
-> **Status:** early prototype (v0.3). Expect bugs.
 > Unofficial fan mod. It is not affiliated with or endorsed by Odaclick, Trailmark Games, Skybound or AMC.
 
 ## Features
 
-- **Drop-in Player 2.** During a level, press **Start** on the second controller to pause, then pick **Join as Player 2** and choose P2's character: that controller becomes P2's. Pick **Leave co-op** in the same menu to remove P2. Playing solo and switching to a controller never adds P2 by accident; you can also hide the option (Settings > CO-OP > Player 2 can join).
+- **Drop-in Player 2.** During a level, pause and pick **Add Player 2**, then press any button on the controller Player 2 will use. **Remove Player 2** is in the same menu. You can hide the option if you play solo (Settings > CO-OP > Player 2 can join).
 - **Character choice.** P2 picks a character, and a skin, on the game's own character selection screen. Only characters unlocked in your save are offered, never the same character as P1.
 - **Real combat.** Enemies see, hear and attack P2. P2 takes damage, rolls, uses melee and shoots.
-- **Interaction and loot.** P2 opens doors, searches containers and picks up items. A "P2: pick up / search / use" prompt shows above P2's head.
+- **Interaction and loot.** P2 opens doors, searches containers and picks up items. The game's own interaction icon shows what P2 can use.
   - **Weapons** (ranged and melee) go to P2's own inventory.
   - **Medkits** are a shared pool. The game keeps a single counter in the save, and either player can pick them up or use them.
   - **Keys, lore, knowledge and progression items** go to the save and count for both players.
@@ -28,29 +27,34 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
 - **Optional friendly fire** (off by default). When on, melee, explosions and stray bullets can hurt your partner (half damage by default). Aim assist never locks on to the partner.
 - **Cutscenes and level changes.** P2 is frozen during cutscenes and re-spawned automatically on level change.
 
-## Controls
-
-| Key | Action |
-|---|---|
-| **Start** → *Join as Player 2* / *Leave co-op* | Add or remove Player 2 (pause menu) |
-| **Start** (P2's controller) | Pause; both players can use the pause menu |
-
-**Controllers:**
-- With **two controllers**, P2 gets the last one connected.
-- With **one controller**, P2 gets it and P1 plays on keyboard and mouse.
-
 ## Installation
 
-1. Install [BepInEx 5](https://github.com/BepInEx/BepInEx/releases) (`BepInEx_win_x64_5.4.23.x.zip`). Extract it into the game folder, next to `TWD.exe`.
-2. Run the game once and close it. This lets BepInEx create its folders.
-3. Copy `TWDLocalCoop.dll` to `<game>/BepInEx/plugins/TWDLocalCoop/`.
+**Everything included** (recommended)
+1. Download `TWDLocalCoop-<version>-full.zip` from the [releases](../../releases). It includes BepInEx 5, the mod loader.
+2. Extract it into the game folder, next to `TWD.exe`. On Steam: right-click the game > Manage > Browse local files.
+3. Start the game.
+
+**If you already use BepInEx 5**, extract `TWDLocalCoop-<version>-plugin.zip` into the game folder instead.
+
+**To uninstall**, delete `BepInEx/plugins/TWDLocalCoop`.
+
+## How to play
+
+1. Start a level and pause.
+2. Pick **Add Player 2**.
+3. Press any button on Player 2's controller.
+4. Choose Player 2's character.
+
+You need at least one controller. With one, the other player uses keyboard and mouse. With two, each player has their own.
+
+Either player can pause, and both can use the pause menu.
 
 ## Configuration
 
-The main options are also in the game's own **Settings** menu, in a **CO-OP** section at the bottom: downed mode, friendly fire, friendly fire damage and the P2 health bar. Changes there are saved to the .cfg right away.
+The main options are also in the game's own **Settings** menu, in a **CO-OP** section at the bottom: whether Player 2 can join, downed mode, friendly fire and its damage, and the P2 HUD. Changes there are saved to the .cfg right away.
 
 `<game>/BepInEx/config/twd.localcoop.cfg` is created on first run. It holds:
-- the key bindings
+- whether the pause menu offers Add Player 2
 - the downed mode (`Revive`, `Checkpoint` or `AutoRespawn`)
 - revive time, range and health
 - the auto-respawn delay
@@ -63,7 +67,6 @@ The main options are also in the game's own **Settings** menu, in a **CO-OP** se
 
 - Only P1 can open the journal (missions, key items, lore, combos and skills). Everything in it is shared or belongs to P1.
 - Quick-time events and tutorial prompts are answered by P1.
-- P2 prompts use the game's own HUD pieces (interaction icon, progress ring, floating text).
 
 ## Building from source
 
@@ -78,6 +81,11 @@ Requirements:
    ```
 
 The build references the game's own assemblies from your install and copies the plugin into `<game>/BepInEx/plugins/TWDLocalCoop/`. No game files are included in this repository.
+
+To create the release zips in `dist/`:
+```powershell
+powershell -ExecutionPolicy Bypass -File packaging/package.ps1
+```
 
 ## Troubleshooting
 
@@ -116,7 +124,13 @@ Some systems the game ties to the save are redirected for P2:
 | `src/DownedSystem.cs` | Downed state, revive, checkpoint and auto-respawn modes, "everyone down" game over |
 | `src/FriendlyFirePatches.cs` | Optional friendly fire between P1 and P2 |
 | `src/CharacterPicker.cs` | P2 character selection built from the game's selection screen |
-| `src/PauseMenuPatches.cs` | Join as Player 2 / Leave co-op in the pause menu |
+| `src/PauseMenuPatches.cs` | Add / Remove Player 2 in the pause menu |
+| `src/JoinPrompt.cs` | "Press any button on Player 2's controller" |
+| `src/GameHud.cs` | P2 interaction icon, downed labels, revive ring and messages |
 | `src/SettingsMenuPatches.cs` | CO-OP section in the game's settings menu |
 | `src/UIPatches.cs` | Button glyphs follow P1's controller only |
 | `src/DownedPatches.cs` | Makes downed players untouchable, checkpoint revive hook, P2 checkpoint triggering |
+
+## License
+
+[MIT](LICENSE). The full package also includes BepInEx (LGPL-2.1), see [the notices](packaging/THIRD-PARTY-NOTICES.txt).

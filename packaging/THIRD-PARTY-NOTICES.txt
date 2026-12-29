@@ -1,0 +1,9 @@
+The full package includes BepInEx 5 (unmodified), which loads the mod.
+
+BepInEx       LGPL-2.1   https://github.com/BepInEx/BepInEx   (full text in LGPL-2.1.txt)
+UnityDoorstop LGPL-2.1   https://github.com/NeighTools/UnityDoorstop
+HarmonyX      MIT        https://github.com/BepInEx/HarmonyX
+MonoMod       MIT        https://github.com/MonoMod/MonoMod
+Mono.Cecil    MIT        https://github.com/jbevain/cecil
+
+Source code for each version is available at the links above.

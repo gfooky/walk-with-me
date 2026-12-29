@@ -85,7 +85,7 @@ namespace TWDLocalCoop
             var rows = new List<UIGenericOptionList>
             {
                 CreateRow(menu, template, content, "Player 2 can join",
-                    "Shows \"Join as Player 2\" in the pause menu. Pause with the second controller and confirm it there to join. Turn off if you always play solo.",
+                    "Shows \"Add Player 2\" in the pause menu. Turn off if you always play solo.",
                     new[] { "Off", "On" },
                     () => Plugin.PauseMenuJoin.Value ? 1 : 0,
                     i => Plugin.PauseMenuJoin.Value = i == 1,

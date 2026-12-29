@@ -1,0 +1,40 @@
+[b]Play The Walking Dead: Streets of Survival with a friend on the same PC.[/b]
+
+The game is single-player. This mod adds a real second player: their own controller, character, health, weapons and HUD.
+
+[size=4][b]How it works[/b][/size]
+[list=1]
+[*]Start a level and pause.
+[*]Pick [b]Add Player 2[/b].
+[*]Press any button on Player 2's controller.
+[*]Choose their character.
+[/list]
+One controller is enough: the other player can use keyboard and mouse.
+
+[size=4][b]Features[/b][/size]
+[list]
+[*]Any character unlocked in your save, except the one Player 1 is using, with their skins.
+[*]Player 2 fights, shoots, loots, opens doors and number locks.
+[*]Separate health and weapons, shared medkits.
+[*]Go down instead of dying: your partner can revive you. You can also set it to come back at the next checkpoint or after a delay.
+[*]Shared camera that opens up when you separate.
+[*]Optional friendly fire (off by default).
+[*]Options inside the game: Settings > CO-OP.
+[/list]
+
+[size=4][b]Installation[/b][/size]
+[b]Full package (recommended):[/b] extract the zip into the game folder, next to TWD.exe. It includes BepInEx 5.
+[b]Plugin only:[/b] for people who already have BepInEx 5. Extract it into the game folder.
+To uninstall, delete BepInEx\plugins\TWDLocalCoop.
+
+[size=4][b]Good to know[/b][/size]
+[list]
+[*]Player 2's health and weapons are never written to your save. Items that count for the story, such as keys, are shared.
+[*]The journal, quick-time events and tutorial prompts are Player 1 only.
+[*]Local co-op only: the mod has no online play.
+[/list]
+
+[size=4][b]Something broke?[/b][/size]
+Say what you were doing and attach BepInEx\LogOutput.log.
+
+Open source (MIT). Unofficial fan mod, not affiliated with or endorsed by Odaclick, Trailmark Games, Skybound or AMC.

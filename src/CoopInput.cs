@@ -37,7 +37,7 @@ namespace TWDLocalCoop
         /// Gives P2 a controller. With 2+ controllers, P2 takes the last one connected;
         /// with a single controller, P2 takes it and P1 plays on keyboard/mouse.
         /// </summary>
-        /// <summary>Controller chosen in the pause menu ("Join as Player 2"); used by the next AssignJoystick.</summary>
+        /// <summary>Controller chosen when adding Player 2; used by the next AssignJoystick.</summary>
         internal static Joystick PreferredJoystick;
 
         internal static bool AssignJoystick(Player p2)

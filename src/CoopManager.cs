@@ -117,6 +117,7 @@ namespace TWDLocalCoop
         private void Update()
         {
             var p1 = GetP1();
+            JoinPrompt.Tick();
             CharacterPicker.Tick();
 
             // New level / reloaded checkpoint: a fresh P1 exists, so a pending game over is done.

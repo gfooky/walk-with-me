@@ -169,7 +169,7 @@ namespace TWDLocalCoop
         private const int GameplayMaps = 0;
         private const int UIMaps = 3;
 
-        private static void Freeze()
+        internal static void Freeze()
         {
             Time.timeScale = 0f;
             // Menus enable the UI maps when they open. Our copy has no menu component, and the pause
@@ -236,6 +236,11 @@ namespace TWDLocalCoop
             _onPick = null;
             _onCancel = null;
             EventSystem.current?.SetSelectedGameObject(null);
+            Unfreeze();
+        }
+
+        internal static void Unfreeze()
+        {
             Odaclick.TWD.Utilities.Helpers.Input.SetUniqueMap(GameplayMaps);
             Time.timeScale = 1f;
             var p1 = CoopManager.P1;

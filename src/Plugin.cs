@@ -11,7 +11,7 @@ namespace TWDLocalCoop
     {
         public const string Guid = "twd.localcoop";
         public const string Name = "TWD Local Coop";
-        public const string Version = "0.3.0";
+        public const string Version = "1.0.0";
 
         internal static ManualLogSource Log;
 
@@ -43,7 +43,7 @@ namespace TWDLocalCoop
             ReviveRange = Config.Bind("Gameplay", "ReviveRange", 1.8f, "How close (meters) the partner must be to revive (Revive mode).");
             ReviveHealthPercent = Config.Bind("Gameplay", "ReviveHealthPercent", 0.35f, "Fraction of max health a revived player gets back (0.05 - 1).");
             PauseMenuJoin = Config.Bind("Controls", "PauseMenuJoin", true,
-                "Shows \"Join as Player 2\" in the pause menu: pause with the second controller and confirm it there to join. " +
+                "Shows \"Add Player 2\" in the pause menu. " +
                 "Turn off if you always play solo.");
             FriendlyFire = Config.Bind("Gameplay", "FriendlyFire", false,
                 "If true, players can hurt each other with melee, explosions and stray bullets. Aim assist never locks on to the partner.");
@@ -61,7 +61,7 @@ namespace TWDLocalCoop
             go.hideFlags = HideFlags.HideAndDontSave;
             go.AddComponent<CoopManager>();
 
-            Log.LogInfo($"{Name} {Version} loaded. Pause with a second controller and pick Join as Player 2.");
+            Log.LogInfo($"{Name} {Version} loaded. Start a level, pause and pick Add Player 2.");
         }
     }
 }
