@@ -17,7 +17,7 @@ using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>
     /// Player 2's character selection, built from the game's own character selection screen
@@ -88,7 +88,7 @@ namespace TWDLocalCoop
             }
 
             // Instantiate inactive and strip the menu component before anything runs: it loads levels.
-            var holder = new GameObject("TWDLocalCoop_PickerHolder");
+            var holder = new GameObject("WalkWithMe_PickerHolder");
             holder.SetActive(false);
             var menu = Object.Instantiate(prefab, holder.transform);
             var piles = menu.cardPiles.Where(p => p != null).ToList();
@@ -99,7 +99,7 @@ namespace TWDLocalCoop
 
             _root = piles.Count > 0 ? FindRoot(holder.transform, piles[0].transform) : null;
             if (_root == null) { Object.Destroy(holder); return false; }
-            _root.name = "TWDLocalCoop_P2CharacterSelection";
+            _root.name = "WalkWithMe_P2CharacterSelection";
             _root.transform.SetParent(uiContent, false);
             _root.transform.SetAsLastSibling();
             Object.Destroy(holder);

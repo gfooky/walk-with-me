@@ -2,7 +2,7 @@ using HarmonyLib;
 using Odaclick.TWD.Services.Glyphs;
 using Rewired;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>
     /// Button glyphs (keyboard vs. gamepad icons in prompts and tutorials) follow the last

@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <AssemblyName>TWDLocalCoop</AssemblyName>
-    <RootNamespace>TWDLocalCoop</RootNamespace>
+    <AssemblyName>WalkWithMe</AssemblyName>
+    <RootNamespace>WalkWithMe</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -59,8 +59,8 @@
 
   <!-- Copies the built plugin into BepInEx/plugins -->
   <Target Name="DeployPlugin" AfterTargets="Build">
-    <MakeDir Directories="$(GameDir)BepInEx\plugins\TWDLocalCoop" />
-    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)BepInEx\plugins\TWDLocalCoop" />
+    <MakeDir Directories="$(GameDir)BepInEx\plugins\WalkWithMe" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)BepInEx\plugins\WalkWithMe" />
   </Target>
 
 </Project>

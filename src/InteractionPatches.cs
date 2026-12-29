@@ -13,7 +13,7 @@ using Odaclick.TWD.Services;
 using Odaclick.TWD.Services.ItemOverrideService;
 using UnityEngine;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     // ---------------------------------------------------------------------
     // P2 interaction: pick a target without touching P1's action hints.

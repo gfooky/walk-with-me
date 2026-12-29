@@ -25,7 +25,7 @@ One controller is enough: the other player can use keyboard and mouse.
 [size=4][b]Installation[/b][/size]
 [b]Full package (recommended):[/b] extract the zip into the game folder, next to TWD.exe. It includes BepInEx 5.
 [b]Plugin only:[/b] for people who already have BepInEx 5. Extract it into the game folder.
-To uninstall, delete BepInEx\plugins\TWDLocalCoop.
+To uninstall, delete BepInEx\plugins\WalkWithMe.
 
 [size=4][b]Good to know[/b][/size]
 [list]

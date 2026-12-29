@@ -5,7 +5,7 @@ using Odaclick.TWD.Services.UI;
 using Odaclick.TWD.UI.HUD.FindPlayer;
 using UnityEngine;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>
     /// The game's "find player" arrow (R3) for P2. The game only has one, tied to P1, and ignores
@@ -57,7 +57,7 @@ namespace TWDLocalCoop
             }
 
             _arrow = Object.Instantiate(prefab, original.transform.parent);
-            _arrow.name = "TWDLocalCoop_P2FindPlayer";
+            _arrow.name = "WalkWithMe_P2FindPlayer";
             _arrow.transform.SetSiblingIndex(original.transform.GetSiblingIndex() + 1);
             // Awake picked P1; Start (still to run) sets the target, letter and color from this.
             Player(_arrow) = p2;

@@ -10,7 +10,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>
     /// "Press any button on Player 2's controller": asks which controller is P2's, no matter who
@@ -35,7 +35,7 @@ namespace TWDLocalCoop
             var parent = UIContentGetter.Invoke(ServiceLocator.Get<UIService>(), null) as RectTransform;
             if (parent == null) return;
 
-            _root = new GameObject("TWDLocalCoop_JoinPrompt", typeof(RectTransform));
+            _root = new GameObject("WalkWithMe_JoinPrompt", typeof(RectTransform));
             _root.layer = parent.gameObject.layer;
             Stretch((RectTransform)_root.transform, parent);
             var canvas = _root.AddComponent<Canvas>();

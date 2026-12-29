@@ -1,5 +1,5 @@
-TWD Local Coop - local co-op for The Walking Dead: Streets of Survival
-======================================================================
+Walk With Me - local co-op for The Walking Dead: Streets of Survival
+====================================================================
 
 INSTALL
 1. Close the game.
@@ -17,6 +17,6 @@ player can use keyboard and mouse.
 Options: Settings > CO-OP.
 
 UNINSTALL
-Delete BepInEx\plugins\TWDLocalCoop. To remove BepInEx too, delete the BepInEx
+Delete BepInEx\plugins\WalkWithMe. To remove BepInEx too, delete the BepInEx
 folder, winhttp.dll, doorstop_config.ini and .doorstop_version.
 Your save is not modified by the mod.

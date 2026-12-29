@@ -4,7 +4,7 @@ using Odaclick.TWD.Services.UI;
 using Odaclick.TWD.UI.HUD.Dialogue;
 using Rewired;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>Lets P2 advance dialogue lines too (the game only listens to P1).</summary>
     internal static class P2Dialogue

@@ -4,13 +4,13 @@ using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     [BepInPlugin(Guid, Name, Version)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "twd.localcoop";
-        public const string Name = "TWD Local Coop";
+        public const string Guid = "gfooky.walkwithme";
+        public const string Name = "Walk With Me";
         public const string Version = "1.0.0";
 
         internal static ManualLogSource Log;
@@ -56,7 +56,7 @@ namespace TWDLocalCoop
 
             Patches.Apply(new Harmony(Guid));
 
-            var go = new GameObject("TWDLocalCoop_Manager");
+            var go = new GameObject("WalkWithMe_Manager");
             DontDestroyOnLoad(go);
             go.hideFlags = HideFlags.HideAndDontSave;
             go.AddComponent<CoopManager>();

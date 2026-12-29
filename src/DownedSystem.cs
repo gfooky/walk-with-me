@@ -10,7 +10,7 @@ using Odaclick.TWD.Agents.Players;
 using Odaclick.TWD.Agents.Players.Components;
 using UnityEngine;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>What happens when a player's health reaches zero while their partner is still standing.</summary>
     public enum DownedMode

@@ -1,6 +1,6 @@
 # Builds the plugin and creates the two release zips in dist/:
-#   TWDLocalCoop-<version>-full.zip    BepInEx + the mod: extract into the game folder
-#   TWDLocalCoop-<version>-plugin.zip  the mod only, for people who already have BepInEx
+#   WalkWithMe-<version>-full.zip    BepInEx + the mod: extract into the game folder
+#   WalkWithMe-<version>-plugin.zip  the mod only, for people who already have BepInEx
 # BepInEx is taken from the game install the project builds against.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -40,11 +40,11 @@ function New-Zip($folder, $zip) {
     Get-Item $zip | Select-Object Name, Length
 }
 
-$dll = Join-Path $root 'src\bin\Release\netstandard2.1\TWDLocalCoop.dll'
+$dll = Join-Path $root 'src\bin\Release\netstandard2.1\WalkWithMe.dll'
 foreach ($kind in 'plugin', 'full') {
     $out = Join-Path $stage $kind
-    $mod = Join-Path $out 'BepInEx\plugins\TWDLocalCoop'
-    Add-File $dll (Join-Path $mod 'TWDLocalCoop.dll')
+    $mod = Join-Path $out 'BepInEx\plugins\WalkWithMe'
+    Add-File $dll (Join-Path $mod 'WalkWithMe.dll')
     Add-File (Join-Path $root 'LICENSE') (Join-Path $mod 'LICENSE.txt')
     if ($kind -eq 'full') {
         foreach ($f in Get-ChildItem (Join-Path $game 'BepInEx\core') -File) { Add-File $f.FullName (Join-Path $out "BepInEx\core\$($f.Name)") }
@@ -53,6 +53,6 @@ foreach ($kind in 'plugin', 'full') {
         Add-File (Join-Path $PSScriptRoot 'LGPL-2.1.txt') (Join-Path $mod 'licenses\LGPL-2.1.txt')
         Add-File (Join-Path $PSScriptRoot 'THIRD-PARTY-NOTICES.txt') (Join-Path $mod 'licenses\THIRD-PARTY-NOTICES.txt')
     }
-    New-Zip $out (Join-Path $dist "TWDLocalCoop-$version-$kind.zip")
+    New-Zip $out (Join-Path $dist "WalkWithMe-$version-$kind.zip")
 }
 Remove-Item $stage -Recurse -Force

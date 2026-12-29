@@ -15,7 +15,7 @@ using Odaclick.TWD.Services;
 using Odaclick.TWD.Services.DataPersistence;
 using UnityEngine;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>Global coop state, queried by the patches.</summary>
     internal static class CoopState

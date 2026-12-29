@@ -16,7 +16,7 @@ using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>
     /// Adds "Add Player 2" / "Remove Player 2" to the game's pause menu. It is an explicit choice:
@@ -27,7 +27,7 @@ namespace TWDLocalCoop
     [HarmonyPatch(typeof(UIMenuGamePause), "OnEnable")]
     internal static class PauseMenu_CoopButton
     {
-        private const string Name = "TWDLocalCoop_JoinButton";
+        private const string Name = "WalkWithMe_JoinButton";
 
         private static readonly AccessTools.FieldRef<UIMenuGamePause, UIGenericButton> ResumeButton =
             AccessTools.FieldRefAccess<UIMenuGamePause, UIGenericButton>("_resumeButton");

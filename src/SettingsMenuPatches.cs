@@ -12,7 +12,7 @@ using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>
     /// Adds a "CO-OP" section at the bottom of the game's settings menu. The rows are clones
@@ -23,7 +23,7 @@ namespace TWDLocalCoop
     [HarmonyPatch(typeof(UIMenuSettings), "OnEnable")]
     internal static class SettingsMenu_CoopSection
     {
-        private const string Marker = "TWDLocalCoop_Title";
+        private const string Marker = "WalkWithMe_Title";
 
         private static readonly AccessTools.FieldRef<UIMenuSettings, Transform> ContentContainer =
             AccessTools.FieldRefAccess<UIMenuSettings, Transform>("_contentContainer");
@@ -136,7 +136,7 @@ namespace TWDLocalCoop
             LocalizeStringEvent description, TMP_Text descriptionTmp)
         {
             var go = Object.Instantiate(template.gameObject, parent);
-            go.name = "TWDLocalCoop_" + label.Replace(" ", "");
+            go.name = "WalkWithMe_" + label.Replace(" ", "");
             var row = go.GetComponent<UIGenericOptionList>();
 
             var display = OptionDisplay(row);

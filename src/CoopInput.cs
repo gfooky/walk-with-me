@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Rewired;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>Hands one Rewired controller over to Player 2.</summary>
     internal static class CoopInput

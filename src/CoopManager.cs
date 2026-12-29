@@ -18,7 +18,7 @@ using UnityEngine.SceneManagement;
 
 using PlayerController = Odaclick.TWD.Agents.Players.PlayerController;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>Drives the Player 2 lifecycle: spawn, camera, leash, death and HUD.</summary>
     internal class CoopManager : MonoBehaviour
@@ -80,7 +80,7 @@ namespace TWDLocalCoop
         private void Awake()
         {
             Instance = this;
-            var go = new GameObject("TWDLocalCoop_CameraTarget");
+            var go = new GameObject("WalkWithMe_CameraTarget");
             go.transform.SetParent(transform, false);
             _cameraTarget = go.transform;
             Downed.Host = this;
@@ -305,7 +305,7 @@ namespace TWDLocalCoop
                 Vector3 pos = SpawnPositionNear(p1);
 
                 // Instantiate under an inactive parent so we can flag it as an actor BEFORE Awake runs.
-                var holder = new GameObject("TWDLocalCoop_SpawnHolder");
+                var holder = new GameObject("WalkWithMe_SpawnHolder");
                 holder.SetActive(false);
                 var p2 = Instantiate(prefab, pos, p1.transform.rotation, holder.transform);
                 p2.name = $"CoopP2_{_p2Character}";

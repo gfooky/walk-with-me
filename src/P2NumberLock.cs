@@ -14,7 +14,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using PlayerController = Odaclick.TWD.Agents.Players.PlayerController;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>
     /// Number locks opened by P2 are operated by P2. The game's menus only listen to Rewired player 0

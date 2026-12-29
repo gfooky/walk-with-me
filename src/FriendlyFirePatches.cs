@@ -7,7 +7,7 @@ using Odaclick.TWD.Agents.Players;
 using Odaclick.TWD.DamageSystem;
 using Odaclick.TWD.Items.Weapons.Ranged;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>
     /// Optional friendly fire between P1 and P2. Both players share the PLAYER faction, and

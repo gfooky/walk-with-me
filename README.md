@@ -1,4 +1,4 @@
-# TWD Local Coop
+# Walk With Me
 
 A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* (PC). A second player joins on the same PC with their own controller and character.
 
@@ -21,7 +21,7 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
   - **Medkits** are a shared pool. The game keeps a single counter in the save, and either player can pick them up or use them.
   - **Keys, lore, knowledge and progression items** go to the save and count for both players.
 - **Separate health.** P2 has their own health, and nothing about P2 is written to your save file.
-- **Gear that lasts.** P2 keeps weapons and ammo across areas and checkpoints of a mission, and starts each mission with the default loadout, just like P1. They are stored in the mod's own file (`BepInEx/config/twd.localcoop.p2gear.slot<N>.txt`).
+- **Gear that lasts.** P2 keeps weapons and ammo across areas and checkpoints of a mission, and starts each mission with the default loadout, just like P1. They are stored in the mod's own file (`BepInEx/config/gfooky.walkwithme.p2gear.slot<N>.txt`).
 - **Shared camera.** The camera follows the midpoint between both players. It opens up when they separate, to keep both on screen. If they still get too far apart to fit, P2 is teleported back next to P1.
 - **Number locks and dialogues.** A number lock opened by P2 is operated by P2 while P1 keeps playing, and either player can advance dialogues.
 - **Find yourself.** The game's "find player" arrow (R3) works for P2 too, pointing at P2's own character.
@@ -37,13 +37,13 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
 ## Installation
 
 **Everything included** (recommended)
-1. Download `TWDLocalCoop-<version>-full.zip` from the [releases](../../releases). It includes BepInEx 5, the mod loader.
+1. Download `WalkWithMe-<version>-full.zip` from the [releases](../../releases). It includes BepInEx 5, the mod loader.
 2. Extract it into the game folder, next to `TWD.exe`. On Steam: right-click the game > Manage > Browse local files.
 3. Start the game.
 
-**If you already use BepInEx 5**, extract `TWDLocalCoop-<version>-plugin.zip` into the game folder instead.
+**If you already use BepInEx 5**, extract `WalkWithMe-<version>-plugin.zip` into the game folder instead.
 
-**To uninstall**, delete `BepInEx/plugins/TWDLocalCoop`.
+**To uninstall**, delete `BepInEx/plugins/WalkWithMe`.
 
 ## How to play
 
@@ -60,7 +60,7 @@ Either player can pause, and both can use the pause menu.
 
 The main options are also in the game's own **Settings** menu, in a **CO-OP** section at the bottom: whether Player 2 can join, downed mode, friendly fire and its damage, and the P2 HUD. Changes there are saved to the .cfg right away.
 
-`<game>/BepInEx/config/twd.localcoop.cfg` is created on first run. It holds:
+`<game>/BepInEx/config/gfooky.walkwithme.cfg` is created on first run. It holds:
 - whether the pause menu offers Add Player 2
 - the downed mode (`Revive`, `Checkpoint` or `AutoRespawn`)
 - revive time, range and health
@@ -87,7 +87,7 @@ Requirements:
    dotnet build src -c Release
    ```
 
-The build references the game's own assemblies from your install and copies the plugin into `<game>/BepInEx/plugins/TWDLocalCoop/`. No game files are included in this repository.
+The build references the game's own assemblies from your install and copies the plugin into `<game>/BepInEx/plugins/WalkWithMe/`. No game files are included in this repository.
 
 To create the release zips in `dist/`:
 ```powershell

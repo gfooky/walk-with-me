@@ -11,7 +11,7 @@ using Odaclick.TWD.UI.HUD.Interactables;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>
     /// Co-op prompts drawn with the game's own HUD pieces instead of placeholder overlays:
@@ -169,7 +169,7 @@ namespace TWDLocalCoop
             var prefab = pool != null ? FloatingTextPrefab(pool) : null;
             if (prefab == null) return null;
             var label = Object.Instantiate(prefab, pool.transform);
-            label.name = "TWDLocalCoop_DownedLabel";
+            label.name = "WalkWithMe_DownedLabel";
             label.gameObject.SetActive(true);
             label.WorldPositionTracker.pointTarget = null;
             label.WorldPositionTracker.Target = OverheadTransform(pc);

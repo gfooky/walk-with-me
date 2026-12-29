@@ -3,7 +3,7 @@ using Odaclick.TWD.InGameSequences;
 using Unity.Cinemachine;
 using UnityEngine;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>
     /// Opens the shared camera up when the players separate, just enough to keep both on screen.

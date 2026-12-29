@@ -8,7 +8,7 @@ using Odaclick.TWD.Services.DataPersistence;
 using Odaclick.TWD.Services.SceneNames;
 using UnityEngine;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     // ---------------------------------------------------------------------
     // A downed player can't be hit, seen or shot at.

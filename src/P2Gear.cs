@@ -17,7 +17,7 @@ using Odaclick.TWD.Services.DataPersistence;
 using Odaclick.TWD.Services.SceneNames;
 using UnityEngine;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>
     /// Keeps P2's weapons under the same rules as P1's: they are stored whenever the game saves a
@@ -182,7 +182,7 @@ namespace TWDLocalCoop
 
         private static int Slot => ServiceLocator.Get<DataPersistenceService>().CurrentSlotIndex;
 
-        private static string FilePath => Path.Combine(Paths.ConfigPath, $"twd.localcoop.p2gear.slot{Slot}.txt");
+        private static string FilePath => Path.Combine(Paths.ConfigPath, $"gfooky.walkwithme.p2gear.slot{Slot}.txt");
 
         private static Gear Checkpoint()
         {
@@ -198,7 +198,7 @@ namespace TWDLocalCoop
         {
             var lines = new List<string>
             {
-                "# Player 2's weapons at the last checkpoint. Written by TWD Local Coop.",
+                "# Player 2's weapons at the last checkpoint. Written by Walk With Me.",
                 $"character={gear.Character}",
                 $"level={gear.Level}",
             };

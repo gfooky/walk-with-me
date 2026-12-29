@@ -8,7 +8,7 @@ using Odaclick.TWD.UI.HUD.Weapons;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>
     /// Player 2's HUD: second copies of the game's own health and weapons HUDs (name, health bar,
@@ -107,9 +107,9 @@ namespace TWDLocalCoop
             }
 
             _health = Object.Instantiate(healthPrefab, parent);
-            _health.name = "TWDLocalCoop_P2HUDHealth";
+            _health.name = "WalkWithMe_P2HUDHealth";
             _weapons = Object.Instantiate(weaponsPrefab, parent);
-            _weapons.name = "TWDLocalCoop_P2HUDWeapons";
+            _weapons.name = "WalkWithMe_P2HUDWeapons";
             _stacked = false;
 
             // Same draw order as P1's copies.
@@ -154,7 +154,7 @@ namespace TWDLocalCoop
     }
 }
 
-namespace TWDLocalCoop
+namespace WalkWithMe
 {
     /// <summary>
     /// The low-health warning is a full-screen red vignette (plus rumble on P1's controller).
