@@ -69,7 +69,7 @@ namespace WalkWithMe
             return result;
         }
 
-        internal static bool Open(Action<PlayableCharacter, int> onPick, Action onCancel)
+        internal static bool Open(Action<PlayableCharacter, int> onPick, Action onCancel, string title = "PLAYER 2")
         {
             if (IsOpen) return true;
             var allowed = UnlockedCharacters();
@@ -108,7 +108,7 @@ namespace WalkWithMe
             {
                 header.enabled = false;
                 var tmp = header.GetComponent<TMP_Text>();
-                if (tmp != null) tmp.text = "PLAYER 2";
+                if (tmp != null) tmp.text = title;
             }
 
             _onPick = onPick;

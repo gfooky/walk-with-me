@@ -1,6 +1,6 @@
 [b]Play The Walking Dead: Streets of Survival with a friend on the same PC.[/b]
 
-The game is single-player. This mod adds a real second player: their own controller, character, health, weapons and HUD.
+The game is single-player. This mod adds a real second player: their own controller, character, health, weapons and HUD. Playing alone? An AI partner can take their place.
 
 [size=4][b]How it works[/b][/size]
 [list=1]
@@ -10,11 +10,13 @@ The game is single-player. This mod adds a real second player: their own control
 [*]Choose their character.
 [/list]
 One controller is enough: the other player can use keyboard and mouse.
+To play with the AI, pick [b]Add AI Partner[/b] instead and choose a character.
 
 [size=4][b]Features[/b][/size]
 [list]
 [*]Any character unlocked in your save, except the one Player 1 is using, with their skins.
 [*]Player 2 fights, shoots, loots, opens doors and number locks.
+[*]AI partner: follows you, fights, dodges, heals and revives you. Doors and items are left to you.
 [*]Separate health and weapons, shared medkits.
 [*]Go down instead of dying: your partner can revive you. You can also set it to come back at the next checkpoint or after a delay.
 [*]Shared camera that opens up when you separate.

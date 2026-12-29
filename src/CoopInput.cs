@@ -80,6 +80,17 @@ namespace WalkWithMe
             return true;
         }
 
+        /// <summary>P2 is the AI: its Rewired player listens to nothing, and P1 keeps every controller.</summary>
+        internal static void UseNoController(Player p2)
+        {
+            P2Joystick = null;
+            if (p2 == null || p2 == P1) return;
+            p2.controllers.hasKeyboard = false;
+            p2.controllers.hasMouse = false;
+            p2.controllers.ClearControllersOfType(ControllerType.Joystick);
+            Plugin.Log.LogInfo("P2 is played by the AI.");
+        }
+
         internal static void ReleaseJoystick(Player p2)
         {
             if (P2Joystick == null) return;

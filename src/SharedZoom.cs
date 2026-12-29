@@ -69,9 +69,13 @@ namespace WalkWithMe
 
         private static float HalfHeight(ref CameraState state) => Mathf.Tan(state.Lens.FieldOfView * 0.5f * Mathf.Deg2Rad);
 
+        // Levels whose scenery ends right above (and below) the game's framing: opening up more than
+        // this shows the void as a black strip.
+        private static float SceneLimit(string scene) => scene == "Level_2B" ? 1.3f : float.MaxValue;
+
         private static float TargetZoom(ref CameraState state)
         {
-            float max = Mathf.Max(1f, Plugin.CameraMaxZoom.Value);
+            float max = Mathf.Max(1f, Mathf.Min(Plugin.CameraMaxZoom.Value, SceneLimit(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name)));
             var p1 = CoopManager.P1;
             var p2 = CoopState.P2;
             if (max <= 1f || p1 == null || p2 == null || InGameSequence.IGS_PLAYING) return 1f;

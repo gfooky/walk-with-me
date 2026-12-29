@@ -14,6 +14,7 @@ PLAY
 Start a level, pause, and pick "Add Player 2". Press any button on Player 2's
 controller, then choose a character. One controller is enough: the other
 player can use keyboard and mouse.
+Playing alone? Pick "Add AI Partner" instead.
 Options: Settings > CO-OP.
 
 UNINSTALL

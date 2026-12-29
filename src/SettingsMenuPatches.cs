@@ -85,7 +85,7 @@ namespace WalkWithMe
             var rows = new List<UIGenericOptionList>
             {
                 CreateRow(menu, template, content, "Player 2 can join",
-                    "Shows \"Add Player 2\" in the pause menu. Turn off if you always play solo.",
+                    "Shows \"Add Player 2\" and \"Add AI Partner\" in the pause menu. Turn off if you always play solo.",
                     new[] { "Off", "On" },
                     () => Plugin.PauseMenuJoin.Value ? 1 : 0,
                     i => Plugin.PauseMenuJoin.Value = i == 1,
@@ -136,7 +136,7 @@ namespace WalkWithMe
             LocalizeStringEvent description, TMP_Text descriptionTmp)
         {
             var go = Object.Instantiate(template.gameObject, parent);
-            go.name = "WalkWithMe_" + label.Replace(" ", "");
+            go.name = "TWD_WalkWithMe_" + label.Replace(" ", "");
             var row = go.GetComponent<UIGenericOptionList>();
 
             var display = OptionDisplay(row);

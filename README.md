@@ -1,6 +1,6 @@
 # Walk With Me
 
-A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* (PC). A second player joins on the same PC with their own controller and character.
+A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* (PC). A second player joins on the same PC with their own controller and character. Playing alone? The AI can be your partner.
 
 > Unofficial fan mod. It is not affiliated with or endorsed by Odaclick, Trailmark Games, Skybound or AMC.
 
@@ -14,6 +14,9 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
 ## Features
 
 - **Drop-in Player 2.** During a level, pause and pick **Add Player 2**, then press any button on the controller Player 2 will use. **Remove Player 2** is in the same menu. You can hide the option if you play solo (Settings > CO-OP > Player 2 can join).
+- **AI partner.** Pick **Add AI Partner** instead and the game plays P2. It follows you, fights, dodges, sneaks when you sneak, and revives you.
+  - It saves bullets for enemies that shoot from a distance or that it can't reach, and never uses the last medkit.
+  - Doors, items and number locks are left to you.
 - **Character choice.** P2 picks a character, and a skin, on the game's own character selection screen. Only characters unlocked in your save are offered, never the same character as P1.
 - **Real combat.** Enemies see, hear and attack P2. P2 takes damage, rolls, uses melee and shoots.
 - **Interaction and loot.** P2 opens doors, searches containers and picks up items. The game's own interaction icon shows what P2 can use.
@@ -52,7 +55,9 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
 3. Press any button on Player 2's controller.
 4. Choose Player 2's character.
 
-You need at least one controller. With one, the other player uses keyboard and mouse. With two, each player has their own.
+To play with the AI, pick **Add AI Partner** in step 2 and go straight to the character.
+
+To play with a friend, you need at least one controller. With one, the other player uses keyboard and mouse. With two, each player has their own.
 
 Either player can pause, and both can use the pause menu.
 
@@ -61,7 +66,7 @@ Either player can pause, and both can use the pause menu.
 The main options are also in the game's own **Settings** menu, in a **CO-OP** section at the bottom: whether Player 2 can join, downed mode, friendly fire and its damage, and the P2 HUD. Changes there are saved to the .cfg right away.
 
 `<game>/BepInEx/config/gfooky.walkwithme.cfg` is created on first run. It holds:
-- whether the pause menu offers Add Player 2
+- whether the pause menu offers Add Player 2 and Add AI Partner
 - the downed mode (`Revive`, `Checkpoint` or `AutoRespawn`)
 - revive time, range and health
 - the auto-respawn delay
@@ -74,6 +79,7 @@ The main options are also in the game's own **Settings** menu, in a **CO-OP** se
 
 - Only P1 can open the journal (missions, key items, lore, combos and skills). Everything in it is shared or belongs to P1.
 - Quick-time events and tutorial prompts are answered by P1.
+- The AI partner does not pick up items or open doors.
 
 ## Building from source
 
@@ -119,6 +125,7 @@ Some systems the game ties to the save are redirected for P2:
 |---|---|
 | `src/Plugin.cs` | Entry point and config |
 | `src/CoopManager.cs` | P2 spawn, shared camera, leash, death, cutscenes, pause, on-screen messages |
+| `src/P2Brain.cs` | The AI partner: decides what P2 does and presses the buttons |
 | `src/P2NumberLock.cs` | Number locks opened by P2 are operated by P2 |
 | `src/P2Dialogue.cs` | P2 can advance dialogues |
 | `src/P2Gear.cs` | Keeps P2's weapons across areas and checkpoints |
@@ -131,7 +138,7 @@ Some systems the game ties to the save are redirected for P2:
 | `src/DownedSystem.cs` | Downed state, revive, checkpoint and auto-respawn modes, "everyone down" game over |
 | `src/FriendlyFirePatches.cs` | Optional friendly fire between P1 and P2 |
 | `src/CharacterPicker.cs` | P2 character selection built from the game's selection screen |
-| `src/PauseMenuPatches.cs` | Add / Remove Player 2 in the pause menu |
+| `src/PauseMenuPatches.cs` | Add / Remove Player 2 and AI Partner in the pause menu |
 | `src/JoinPrompt.cs` | "Press any button on Player 2's controller" |
 | `src/GameHud.cs` | P2 interaction icon, downed labels, revive ring and messages |
 | `src/SettingsMenuPatches.cs` | CO-OP section in the game's settings menu |

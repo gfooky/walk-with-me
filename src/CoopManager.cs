@@ -49,10 +49,11 @@ namespace WalkWithMe
 
         internal bool CoopEnabled => _coopEnabled;
 
-        /// <summary>Called from the pause menu: start co-op with this controller for P2.</summary>
+        /// <summary>Called from the pause menu: start co-op with this controller for P2, or the AI partner if null.</summary>
         internal void Join(Joystick joy, PlayableCharacter character = PlayableCharacter.NONE, int skin = 0)
         {
             if (_coopEnabled) return;
+            P2Brain.Enabled = joy == null;
             CoopInput.PreferredJoystick = joy;
             if (character != PlayableCharacter.NONE) _p2Character = character;
             _p2Skin = skin;
@@ -170,6 +171,12 @@ namespace WalkWithMe
             }
 
             Downed.Tick();
+            FinishLostVault(P2);
+            if (_teleportAfterVault && !P2.Vault.isVaulting)
+            {
+                _teleportAfterVault = false;
+                if (p1 != null) TeleportNear(P2, p1);
+            }
 
             // Leash: the shared camera opens up when the players separate (SharedZoom), so P2 is only
             // brought back when too far away AND the camera can no longer show both. Disabled while
@@ -246,6 +253,7 @@ namespace WalkWithMe
                 _lentJoystick = null; // ReleaseJoystick hands it to P1 for good
                 CoopInput.ReleaseJoystick(_p2Rewired);
                 _p2Rewired = null;
+                P2Brain.Enabled = false;
                 Notify("P2 left.");
                 return;
             }
@@ -293,7 +301,8 @@ namespace WalkWithMe
                 if (_p2Rewired == null)
                 {
                     _p2Rewired = CoopInput.GetP2Player();
-                    if (!CoopInput.AssignJoystick(_p2Rewired))
+                    if (P2Brain.Enabled) CoopInput.UseNoController(_p2Rewired);
+                    else if (!CoopInput.AssignJoystick(_p2Rewired))
                     {
                         Notify("Connect a controller for P2.");
                         _p2Rewired = null;
@@ -345,7 +354,7 @@ namespace WalkWithMe
                 if (p2.PlayerSkin != null) p2.PlayerSkin.ReplaceSkin(_p2Skin);
 
                 Plugin.Log.LogInfo($"P2 spawned as {_p2Character} (health {stats.CurrentHealthDataSource}/{stats.baseStats.TotalHealth}, faction {p2.faction}).");
-                Notify($"P2 joined as {_p2Character}.");
+                Notify(P2Brain.Enabled ? $"{_p2Character} is with you." : $"P2 joined as {_p2Character}.");
             }
             finally
             {
@@ -437,8 +446,29 @@ namespace WalkWithMe
             if (P2 != null && P2.Input != null) P2.Input.ClearInputs(); // don't carry the menu's last press into gameplay
         }
 
+        private static readonly AccessTools.FieldRef<Odaclick.TWD.Agents.Components.AgentVault, Vector3> VaultTarget =
+            AccessTools.FieldRefAccess<Odaclick.TWD.Agents.Components.AgentVault, Vector3>("_vaultTargetPos");
+        private const float MaxVaultTime = 3f;
+        private static bool _teleportAfterVault;
+        private float _vaultingSince = -1f;
+
+        /// <summary>
+        /// A vault moves the character in a straight line until it reaches the other side. If something
+        /// moves it meanwhile it never does, and flies out of the level: put it on the other side.
+        /// </summary>
+        private void FinishLostVault(PlayerController pc)
+        {
+            if (pc.Vault == null || !pc.Vault.isVaulting) { _vaultingSince = -1f; return; }
+            if (_vaultingSince < 0f) _vaultingSince = Time.time;
+            if (Time.time - _vaultingSince < MaxVaultTime || !pc.Vault.isMoving) return;
+            _vaultingSince = Time.time;
+            pc.transform.position = VaultTarget(pc.Vault);
+        }
+
         internal static void TeleportNear(PlayerController p2, PlayerController p1)
         {
+            // Not in the middle of a vault (see FinishLostVault): as soon as it lands.
+            if (p2 == P2 && p2.Vault != null && p2.Vault.isVaulting) { _teleportAfterVault = true; return; }
             var pos = SpawnPositionNear(p1);
             if (!p2.Movement.TryTeleportToPosition(pos))
                 p2.Movement.TryTeleportToPosition(p1.transform.position);

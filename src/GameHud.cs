@@ -154,7 +154,8 @@ namespace WalkWithMe
             string partner = CoopState.IsP2(pc) ? "P1" : "P2";
             switch (Plugin.DownedModeSetting.Value)
             {
-                case DownedMode.Revive: return $"{who} DOWN\n{partner}: hold Interact";
+                case DownedMode.Revive: 
+                    return P2Brain.Enabled && !CoopState.IsP2(pc) ? $"{who} DOWN" : $"{who} DOWN\n{partner}: hold Interact";
                 case DownedMode.Checkpoint: return $"{who} DOWN\nuntil checkpoint";
                 default:
                     float left = Mathf.Max(0f, Plugin.RespawnDelay.Value - Downed.TimeDown(pc));

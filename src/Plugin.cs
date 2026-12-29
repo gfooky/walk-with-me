@@ -11,7 +11,7 @@ namespace WalkWithMe
     {
         public const string Guid = "gfooky.walkwithme";
         public const string Name = "Walk With Me";
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
 
         internal static ManualLogSource Log;
 
@@ -43,7 +43,7 @@ namespace WalkWithMe
             ReviveRange = Config.Bind("Gameplay", "ReviveRange", 1.8f, "How close (meters) the partner must be to revive (Revive mode).");
             ReviveHealthPercent = Config.Bind("Gameplay", "ReviveHealthPercent", 0.35f, "Fraction of max health a revived player gets back (0.05 - 1).");
             PauseMenuJoin = Config.Bind("Controls", "PauseMenuJoin", true,
-                "Shows \"Add Player 2\" in the pause menu. " +
+                "Shows \"Add Player 2\" and \"Add AI Partner\" in the pause menu. " +
                 "Turn off if you always play solo.");
             FriendlyFire = Config.Bind("Gameplay", "FriendlyFire", false,
                 "If true, players can hurt each other with melee, explosions and stray bullets. Aim assist never locks on to the partner.");

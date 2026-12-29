@@ -21,13 +21,15 @@ namespace WalkWithMe
     /// <summary>
     /// Adds "Add Player 2" / "Remove Player 2" to the game's pause menu. It is an explicit choice:
     /// whoever switches from keyboard to controller while playing solo never adds P2 by accident.
-    /// Anyone can pick it: the next screen asks for a button press on P2's controller (JoinPrompt),
+    /// "Add AI Partner" does the same for people playing alone: the AI (P2Brain) plays P2.
+    /// Anyone can pick them: the next screen asks for a button press on P2's controller (JoinPrompt),
     /// then P2 picks a character on the character selection screen (CharacterPicker).
     /// </summary>
     [HarmonyPatch(typeof(UIMenuGamePause), "OnEnable")]
     internal static class PauseMenu_CoopButton
     {
         private const string Name = "WalkWithMe_JoinButton";
+        private const string AiName = "WalkWithMe_AiButton";
 
         private static readonly AccessTools.FieldRef<UIMenuGamePause, UIGenericButton> ResumeButton =
             AccessTools.FieldRefAccess<UIMenuGamePause, UIGenericButton>("_resumeButton");
@@ -44,6 +46,7 @@ namespace WalkWithMe
         private static UIGenericButton _button;
         private static GameObject _row;
         private static TMP_Text _label;
+        private static GameObject _aiRow;
 
         // Prefix: the button must be in the list (and active or not) before the game builds the navigation.
         private static void Prefix(UIMenuGamePause __instance)
@@ -57,7 +60,8 @@ namespace WalkWithMe
                 bool coop = manager != null && manager.CoopEnabled;
                 bool canJoin = Plugin.PauseMenuJoin.Value && CoopManager.GameplayReady && ReInput.isReady;
                 _row.SetActive(coop || canJoin);
-                if (_label != null) _label.text = coop ? "Remove Player 2" : "Add Player 2";
+                if (_label != null) _label.text = !coop ? "Add Player 2" : P2Brain.Enabled ? "Remove AI Partner" : "Remove Player 2";
+                if (_aiRow != null) _aiRow.SetActive(!coop && canJoin);
             }
             catch (System.Exception e)
             {
@@ -79,13 +83,20 @@ namespace WalkWithMe
             int afterResume = RowUnder(resume.transform, _container).GetSiblingIndex() + 1;
 
             _row = CloneRow(template, Name, afterResume, out _button, out _label);
-            _button.OnSelected.AddListener(s => HandleAnySelection.Invoke(menu, new object[] { s }));
-            _button.OnCancelled.AddListener(() => HandleAnyCancel.Invoke(menu, null));
-            _button.OnSubmitted.AddListener(_ => OnSubmit(menu));
+            _aiRow = CloneRow(template, AiName, afterResume + 1, out var aiButton, out var aiLabel);
+            if (aiLabel != null) aiLabel.text = "Add AI Partner";
+            foreach (var b in new[] { _button, aiButton })
+            {
+                b.OnSelected.AddListener(s => HandleAnySelection.Invoke(menu, new object[] { s }));
+                b.OnCancelled.AddListener(() => HandleAnyCancel.Invoke(menu, null));
+            }
+            _button.OnSubmitted.AddListener(_ => OnSubmit(menu, ai: false));
+            aiButton.OnSubmitted.AddListener(_ => OnSubmit(menu, ai: true));
 
             // Right after "Resume" in the navigation order.
             var buttons = (List<UIGenericButton>)ButtonsGetter.Invoke(menu, null);
             buttons.Insert(buttons.IndexOf(resume) + 1, _button);
+            buttons.Insert(buttons.IndexOf(_button) + 1, aiButton);
 
             Plugin.Log.LogInfo("Co-op button added to the pause menu.");
         }
@@ -101,7 +112,7 @@ namespace WalkWithMe
             return row;
         }
 
-        private static void OnSubmit(UIMenuGamePause menu)
+        private static void OnSubmit(UIMenuGamePause menu, bool ai)
         {
             var manager = CoopManager.Instance;
             if (manager == null) return;
@@ -120,19 +131,21 @@ namespace WalkWithMe
             }
 
             // Close the pause menu, ask for P2's controller, then P2 picks a character (the game stays frozen).
+            // The AI needs no controller: straight to the characters.
             Close.Invoke(menu, null);
-            JoinPrompt.Open(_label, joy => PickCharacter(manager, joy));
+            if (ai) PickCharacter(manager, null);
+            else JoinPrompt.Open(_label, joy => PickCharacter(manager, joy));
         }
 
         private static void PickCharacter(CoopManager manager, Joystick joy)
         {
             // Menus only listen to player 0, and a second controller may not be assigned to it.
             var p1 = ReInput.players.GetPlayer(0);
-            bool borrowed = !p1.controllers.ContainsController(joy);
+            bool borrowed = joy != null && !p1.controllers.ContainsController(joy);
             if (borrowed) p1.controllers.AddController(joy, true);
             void GiveUp() { if (borrowed) p1.controllers.RemoveController(joy); }
 
-            if (!CharacterPicker.Open((character, skin) => manager.Join(joy, character, skin), GiveUp))
+            if (!CharacterPicker.Open((character, skin) => manager.Join(joy, character, skin), GiveUp, joy == null ? "AI PARTNER" : "PLAYER 2"))
             {
                 GiveUp();
                 CharacterPicker.Unfreeze();
