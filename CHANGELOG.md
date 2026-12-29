@@ -4,7 +4,7 @@
 
 No friend around? The game can play Player 2.
 
-- New option in the pause menu: Add AI Partner. Choose a character and they come along, no controller needed.
+- Add Player 2 now asks who plays: a friend or the AI. The AI needs no controller.
 - The AI partner follows you, fights, dodges, shoots enemies it can't reach, heals and revives you. It never uses the last medkit.
 - Doors, items and number locks are left to you.
 - Fixed a black strip above the scenery in Hilltop when the players were far apart.

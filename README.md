@@ -13,8 +13,8 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
 
 ## Features
 
-- **Drop-in Player 2.** During a level, pause and pick **Add Player 2**, then press any button on the controller Player 2 will use. **Remove Player 2** is in the same menu. You can hide the option if you play solo (Settings > CO-OP > Player 2 can join).
-- **AI partner.** Pick **Add AI Partner** instead and the game plays P2. It follows you, fights, dodges, sneaks when you sneak, and revives you.
+- **Drop-in Player 2.** During a level, pause and pick **Add Player 2**, choose a friend or the AI, and the character. A friend presses any button on the controller they will use. **Remove Player 2** is in the same menu. You can hide the option if you play solo (Settings > CO-OP > Player 2 can join).
+- **AI partner.** Playing alone? Choose **AI Partner** and the game plays P2. It follows you, fights, dodges, sneaks when you sneak, and revives you.
   - It saves bullets for enemies that shoot from a distance or that it can't reach, and never uses the last medkit.
   - Doors, items and number locks are left to you.
 - **Character choice.** P2 picks a character, and a skin, on the game's own character selection screen. Only characters unlocked in your save are offered, never the same character as P1.
@@ -52,12 +52,11 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
 
 1. Start a level and pause.
 2. Pick **Add Player 2**.
-3. Press any button on Player 2's controller.
-4. Choose Player 2's character.
+3. Choose who plays: **A Friend** or **AI Partner**.
+4. For a friend, press any button on their controller.
+5. Choose Player 2's character.
 
-To play with the AI, pick **Add AI Partner** in step 2 and go straight to the character.
-
-To play with a friend, you need at least one controller. With one, the other player uses keyboard and mouse. With two, each player has their own.
+To play with a friend, you need at least one controller. The AI needs none. With one, the other player uses keyboard and mouse. With two, each player has their own.
 
 Either player can pause, and both can use the pause menu.
 
@@ -66,7 +65,7 @@ Either player can pause, and both can use the pause menu.
 The main options are also in the game's own **Settings** menu, in a **CO-OP** section at the bottom: whether Player 2 can join, downed mode, friendly fire and its damage, and the P2 HUD. Changes there are saved to the .cfg right away.
 
 `<game>/BepInEx/config/gfooky.walkwithme.cfg` is created on first run. It holds:
-- whether the pause menu offers Add Player 2 and Add AI Partner
+- whether the pause menu offers Add Player 2
 - the downed mode (`Revive`, `Checkpoint` or `AutoRespawn`)
 - revive time, range and health
 - the auto-respawn delay
@@ -138,7 +137,8 @@ Some systems the game ties to the save are redirected for P2:
 | `src/DownedSystem.cs` | Downed state, revive, checkpoint and auto-respawn modes, "everyone down" game over |
 | `src/FriendlyFirePatches.cs` | Optional friendly fire between P1 and P2 |
 | `src/CharacterPicker.cs` | P2 character selection built from the game's selection screen |
-| `src/PauseMenuPatches.cs` | Add / Remove Player 2 and AI Partner in the pause menu |
+| `src/PauseMenuPatches.cs` | Add / Remove Player 2 in the pause menu |
+| `src/PartnerPrompt.cs` | "Who plays Player 2?": a friend or the AI |
 | `src/JoinPrompt.cs` | "Press any button on Player 2's controller" |
 | `src/GameHud.cs` | P2 interaction icon, downed labels, revive ring and messages |
 | `src/SettingsMenuPatches.cs` | CO-OP section in the game's settings menu |

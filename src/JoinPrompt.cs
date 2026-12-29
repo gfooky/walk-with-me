@@ -32,26 +32,33 @@ namespace WalkWithMe
         internal static void Open(TMP_Text style, Action<Joystick> onChosen)
         {
             if (IsOpen) return;
-            var parent = UIContentGetter.Invoke(ServiceLocator.Get<UIService>(), null) as RectTransform;
-            if (parent == null) return;
+            _root = CreateOverlay("WalkWithMe_JoinPrompt");
+            if (_root == null) return;
 
-            _root = new GameObject("WalkWithMe_JoinPrompt", typeof(RectTransform));
-            _root.layer = parent.gameObject.layer;
-            Stretch((RectTransform)_root.transform, parent);
-            var canvas = _root.AddComponent<Canvas>();
-            canvas.overrideSorting = true;
-            canvas.sortingOrder = 5000;
-            var background = _root.AddComponent<Image>();
-            background.color = new Color(0f, 0f, 0f, 0.88f);
-
-            AddText(style, "Press any button on\nPlayer 2's controller", 56f, 30f, Color.white);
-            AddText(style, "Cancel: B / Circle on a controller, or Esc", 26f, -130f, new Color(1f, 1f, 1f, 0.6f));
+            AddText(_root, style, "Press any button on\nPlayer 2's controller", 56f, 30f, Color.white);
+            AddText(_root, style, "Cancel: B / Circle on a controller, or Esc", 26f, -130f, new Color(1f, 1f, 1f, 0.6f));
 
             _onChosen = onChosen;
             _chosen = null;
             _cancelled = false;
             _openedAt = Time.frameCount;
             CharacterPicker.Freeze();
+        }
+
+        /// <summary>A dark screen over everything, to put a question on.</summary>
+        internal static GameObject CreateOverlay(string name)
+        {
+            var parent = UIContentGetter.Invoke(ServiceLocator.Get<UIService>(), null) as RectTransform;
+            if (parent == null) return null;
+
+            var root = new GameObject(name, typeof(RectTransform));
+            root.layer = parent.gameObject.layer;
+            Stretch((RectTransform)root.transform, parent);
+            var canvas = root.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = 5000;
+            root.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.88f);
+            return root;
         }
 
         /// <summary>Called every frame by CoopManager.</summary>
@@ -75,7 +82,7 @@ namespace WalkWithMe
             if (_chosen == null && !_cancelled) return;
 
             // Move on once the button is released, so the same press doesn't act on what comes next.
-            if (EscapeHeld || ReInput.controllers.Joysticks.Any(j => j.GetAnyButton())) return;
+            if (AnyButtonHeld) return;
 
             var joystick = _cancelled ? null : _chosen;
             var callback = _onChosen;
@@ -93,6 +100,8 @@ namespace WalkWithMe
             }
         }
 
+        internal static bool AnyButtonHeld => EscapeHeld || ReInput.controllers.Joysticks.Any(j => j.GetAnyButton());
+
         private static bool EscapeHeld => ReInput.controllers.Keyboard != null && ReInput.controllers.Keyboard.GetKey(KeyCode.Escape);
 
         private static bool IsCancel(Joystick joy)
@@ -101,11 +110,11 @@ namespace WalkWithMe
             return pad != null && pad.actionBottomRow2 != null && pad.actionBottomRow2.value;
         }
 
-        private static void AddText(TMP_Text style, string text, float size, float y, Color color)
+        internal static void AddText(GameObject root, TMP_Text style, string text, float size, float y, Color color)
         {
             var go = new GameObject("Text", typeof(RectTransform));
-            go.layer = _root.layer;
-            Stretch((RectTransform)go.transform, _root.transform);
+            go.layer = root.layer;
+            Stretch((RectTransform)go.transform, root.transform);
             ((RectTransform)go.transform).anchoredPosition = new Vector2(0f, y);
             var label = go.AddComponent<TextMeshProUGUI>();
             if (style != null)

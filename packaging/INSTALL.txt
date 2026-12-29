@@ -11,10 +11,11 @@ INSTALL
 If you already use BepInEx 5, download the "plugin only" zip instead.
 
 PLAY
-Start a level, pause, and pick "Add Player 2". Press any button on Player 2's
-controller, then choose a character. One controller is enough: the other
-player can use keyboard and mouse.
-Playing alone? Pick "Add AI Partner" instead.
+Start a level, pause, and pick "Add Player 2". Choose who plays:
+- A Friend: press any button on their controller. One controller is enough:
+  the other player can use keyboard and mouse.
+- AI Partner: the game plays Player 2, no controller needed.
+Then choose a character.
 Options: Settings > CO-OP.
 
 UNINSTALL

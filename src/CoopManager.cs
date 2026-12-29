@@ -118,6 +118,7 @@ namespace WalkWithMe
         private void Update()
         {
             var p1 = GetP1();
+            PartnerPrompt.Tick();
             JoinPrompt.Tick();
             CharacterPicker.Tick();
 

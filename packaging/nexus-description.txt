@@ -6,11 +6,12 @@ The game is single-player. This mod adds a real second player: their own control
 [list=1]
 [*]Start a level and pause.
 [*]Pick [b]Add Player 2[/b].
-[*]Press any button on Player 2's controller.
+[*]Choose who plays: a friend or the AI.
+[*]For a friend, press any button on their controller.
 [*]Choose their character.
 [/list]
 One controller is enough: the other player can use keyboard and mouse.
-To play with the AI, pick [b]Add AI Partner[/b] instead and choose a character.
+The AI needs no controller.
 
 [size=4][b]Features[/b][/size]
 [list]
