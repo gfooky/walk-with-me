@@ -176,8 +176,11 @@ namespace TWDLocalCoop
             if (label.canvasGroup != null) label.canvasGroup.alpha = 1f;
             foreach (var t in label.texts)
             {
+                // The game keeps the shadow and the text as nested labels: move only the outer one,
+                // and tint only the front one.
+                bool nested = label.texts.Any(o => o != t && t.transform.IsChildOf(o.transform));
+                if (!nested) t.transform.localPosition = new Vector3(0f, 25f, 0f);
                 t.color = DownColor;
-                t.transform.localPosition = new Vector3(0f, 25f, 0f);
             }
             return label;
         }

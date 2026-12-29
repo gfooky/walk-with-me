@@ -368,29 +368,34 @@ namespace TWDLocalCoop
         /// <summary>P2's controller, lent to Rewired player 0 while the pause menu is open.</summary>
         private Joystick _lentJoystick;
 
+        private static readonly AccessTools.FieldRef<Odaclick.TWD.Services.UI.UIService, Odaclick.TWD.UI.Menu.GamePause.UIMenuGamePause> PauseMenuField =
+            AccessTools.FieldRefAccess<Odaclick.TWD.Services.UI.UIService, Odaclick.TWD.UI.Menu.GamePause.UIMenuGamePause>("_menuPause");
+
         private void HandlePause(PlayerController p1)
         {
             var ui = TryService<Odaclick.TWD.Services.UI.UIService>();
-            var menu = ui?.MenuPause;
-            if (menu == null) return;
-            bool open = menu.gameObject.activeInHierarchy;
+            if (ui == null) return;
+            // Not through ui.MenuPause: in a level where the menu wasn't used yet, that creates it already open.
+            var menu = PauseMenuField(ui);
+            bool open = menu != null && menu.gameObject.activeInHierarchy;
+            bool canOpen = menu == null || menu.AllowInput;
 
             // P2 presses Start: open the game's pause menu, like P1's Start does.
             if (!open && _lentJoystick == null && P2 != null && _p2Rewired != null && CoopInput.P2Joystick != null
-                && !InGameSequence.IGS_PLAYING && !CharacterPicker.IsOpen && menu.AllowInput && IsGameplayReady(p1)
+                && !InGameSequence.IGS_PLAYING && !CharacterPicker.IsOpen && canOpen && IsGameplayReady(p1)
                 && _p2Rewired.GetButtonDown(PauseAction))
             {
                 LendJoystick();
-                menu.gameObject.SetActive(true);
+                ui.MenuPause.gameObject.SetActive(true);
                 open = true;
             }
 
             // A downed P1's own logic is frozen, pause button included: do it here.
             if (!open && _lentJoystick == null && Downed.IsDowned(p1)
-                && !InGameSequence.IGS_PLAYING && !CharacterPicker.IsOpen && menu.AllowInput && IsGameplayReady(p1)
+                && !InGameSequence.IGS_PLAYING && !CharacterPicker.IsOpen && canOpen && IsGameplayReady(p1)
                 && CoopInput.P1.GetButtonDown(PauseAction))
             {
-                menu.gameObject.SetActive(true);
+                ui.MenuPause.gameObject.SetActive(true);
                 open = true;
             }
 

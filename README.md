@@ -4,6 +4,13 @@ A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* 
 
 > Unofficial fan mod. It is not affiliated with or endorsed by Odaclick, Trailmark Games, Skybound or AMC.
 
+![Rick and Michonne fighting walkers together](docs/screenshots/01-katana.png)
+
+| | |
+|---|---|
+| ![Rick and Daryl in the sewers](docs/screenshots/03-sewer-fight.png) | ![Reviving Player 2](docs/screenshots/04-revive.png) |
+| ![Adding Player 2](docs/screenshots/07-press-any-button.png) | ![Player 2 picks a character](docs/screenshots/08-character-select.png) |
+
 ## Features
 
 - **Drop-in Player 2.** During a level, pause and pick **Add Player 2**, then press any button on the controller Player 2 will use. **Remove Player 2** is in the same menu. You can hide the option if you play solo (Settings > CO-OP > Player 2 can join).
