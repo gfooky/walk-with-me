@@ -2,6 +2,8 @@
 
 A **local co-op (couch co-op)** mod for *The Walking Dead: Streets of Survival* (PC). A second player joins on the same PC with their own controller and character. Playing alone? The AI can be your partner.
 
+**[Watch the trailer](https://www.youtube.com/watch?v=2z1hRJDzYL4)**
+
 > Unofficial fan mod. It is not affiliated with or endorsed by Odaclick, Trailmark Games, Skybound or AMC.
 
 ![Rick and Michonne fighting walkers together](docs/screenshots/01-katana.png)
